@@ -74,7 +74,7 @@ const definitions = [
     // ===== 馬達 =====
     {
         type: 'maki_motor_run_angle',
-        message0: '馬達 %1 以速度 %2 轉 %3 度 %4',
+        message0: '馬達 %1 以速度 %2 %% 轉 %3 度 %4',
         args0: [
             portField(),
             valueIn('SPEED'),
@@ -85,11 +85,11 @@ const definitions = [
         previousStatement: null,
         nextStatement: null,
         colour: COLOR.motor,
-        tooltip: '讓馬達轉指定的角度。速度單位是「度／秒」，360 度是一圈。',
+        tooltip: '讓馬達轉指定的角度，360 度是一圈。速度是 0～100%，100% 是最快。',
     },
     {
         type: 'maki_motor_run_target',
-        message0: '馬達 %1 以速度 %2 轉到 %3 度的位置 %4',
+        message0: '馬達 %1 以速度 %2 %% 轉到 %3 度的位置 %4',
         args0: [
             portField(),
             valueIn('SPEED'),
@@ -105,7 +105,7 @@ const definitions = [
     },
     {
         type: 'maki_motor_run_time',
-        message0: '馬達 %1 以速度 %2 轉 %3 毫秒 %4',
+        message0: '馬達 %1 以速度 %2 %% 轉 %3 毫秒 %4',
         args0: [
             portField(),
             valueIn('SPEED'),
@@ -116,17 +116,18 @@ const definitions = [
         previousStatement: null,
         nextStatement: null,
         colour: COLOR.motor,
-        tooltip: '讓馬達轉一段時間。1000 毫秒 = 1 秒。',
+        tooltip: '讓馬達轉一段時間。1000 毫秒 = 1 秒。速度是 0～100%，負數會反轉。',
     },
     {
         type: 'maki_motor_run',
-        message0: '馬達 %1 以速度 %2 一直轉',
+        message0: '馬達 %1 以速度 %2 %% 一直轉',
         args0: [portField(), valueIn('SPEED')],
         inputsInline: true,
         previousStatement: null,
         nextStatement: null,
         colour: COLOR.motor,
-        tooltip: '馬達會一直轉，直到用「停止」積木讓它停下來。速度是負數會反轉。',
+        tooltip:
+            '馬達會一直轉，直到用「停止」積木讓它停下來。速度是 0～100%，負數會反轉。',
     },
     {
         type: 'maki_motor_stop',
@@ -218,14 +219,14 @@ const definitions = [
     },
     {
         type: 'maki_drive_drive',
-        message0: '車子以速度 %1 mm/秒 轉向 %2 度/秒 一直走',
+        message0: '車子以速度 %1 %% 轉向 %2 一直走',
         args0: [valueIn('SPEED'), valueIn('TURN')],
         inputsInline: true,
         previousStatement: null,
         nextStatement: null,
         colour: COLOR.drive,
         tooltip:
-            '車子會一直走，直到用「停車」讓它停下來。轉向是 0 就走直線。適合用在循線或「走到看見黑線為止」。',
+            '車子會一直走，直到用「停車」讓它停下來。速度是 0～100%，負數會後退。轉向是 -100～100：0 走直線，正數往右彎，負數往左彎，數字越大彎越急。適合用在循線或「走到看見黑線為止」。',
     },
     {
         type: 'maki_drive_stop',
@@ -237,13 +238,14 @@ const definitions = [
     },
     {
         type: 'maki_drive_speed',
-        message0: '設定車子 直走速度 %1 mm/秒 轉彎速度 %2 度/秒',
+        message0: '設定車子 直走速度 %1 %% 轉彎速度 %2 %%',
         args0: [valueIn('STRAIGHT'), valueIn('TURN')],
         inputsInline: true,
         previousStatement: null,
         nextStatement: null,
         colour: COLOR.drive,
-        tooltip: '設定「直走」和「原地轉」積木的速度。',
+        tooltip:
+            '設定「直走」「原地轉」「弧線」積木的速度，0～100%。沒設定時大約是 40%。',
     },
     {
         type: 'maki_drive_reset',

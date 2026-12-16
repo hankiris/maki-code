@@ -39,6 +39,7 @@ class DeviceRegistry {
     drive: DriveConfig | undefined;
     driveUsed = false;
     timerUsed = false;
+    motorPctUsed = false;
 
     motor(port: string): string {
         if (!this.motors.has(port)) {
@@ -119,9 +120,30 @@ class DeviceRegistry {
             if (d.gyro) {
                 lines.push('robot.use_gyro(True)');
             }
+            lines.push(
+                '# 預設速度大約是最快的 40%，用來把百分比換成實際速度',
+                'ROBOT_MAX_SPEED = robot.settings()[0] / 0.4',
+                'ROBOT_MAX_TURN = robot.settings()[2] / 0.4',
+                '',
+                '',
+                'def robot_pct(percent):',
+                '    return max(-100, min(100, percent)) / 100',
+                '',
+            );
         }
         if (this.timerUsed) {
             lines.push('timer = StopWatch()');
+        }
+        if (this.motorPctUsed) {
+            lines.push(
+                '',
+                '',
+                'def motor_speed(motor, percent):',
+                '    # 把 0～100% 換成馬達每秒轉幾度（100% 是這顆馬達的最快速度）',
+                '    percent = max(-100, min(100, percent))',
+                '    return motor.control.limits()[0] * percent / 100',
+                '',
+            );
         }
         return lines.join('\n') + '\n';
     }
@@ -138,32 +160,37 @@ const val = (b: Blockly.Block, g: Gen, name: string, fallback = '0') =>
 const cond = (b: Blockly.Block, g: Gen, name: string) =>
     g.valueToCode(b, name, Order.NONE) || 'False';
 
+/** 馬達速度：0～100% 換成實際速度。 */
+const mspeed = (b: Blockly.Block, g: Gen) => {
+    devices.motorPctUsed = true;
+    return `motor_speed(${devices.motor(port(b))}, ${val(b, g, 'SPEED', '50')})`;
+};
+
 const gens: Record<string, Fn> = {
     maki_start: () => '',
 
     maki_motor_run_angle: (b, g) =>
-        `${devices.motor(port(b))}.run_angle(${val(b, g, 'SPEED', '500')}, ${val(
+        `${devices.motor(port(b))}.run_angle(${mspeed(b, g)}, ${val(
             b,
             g,
             'ANGLE',
             '360',
         )}, wait=${b.getFieldValue('WAIT')})\n`,
     maki_motor_run_target: (b, g) =>
-        `${devices.motor(port(b))}.run_target(${val(b, g, 'SPEED', '500')}, ${val(
+        `${devices.motor(port(b))}.run_target(${mspeed(b, g)}, ${val(
             b,
             g,
             'TARGET',
             '0',
         )}, wait=${b.getFieldValue('WAIT')})\n`,
     maki_motor_run_time: (b, g) =>
-        `${devices.motor(port(b))}.run_time(${val(b, g, 'SPEED', '500')}, ${val(
+        `${devices.motor(port(b))}.run_time(${mspeed(b, g)}, ${val(
             b,
             g,
             'TIME',
             '1000',
         )}, wait=${b.getFieldValue('WAIT')})\n`,
-    maki_motor_run: (b, g) =>
-        `${devices.motor(port(b))}.run(${val(b, g, 'SPEED', '500')})\n`,
+    maki_motor_run: (b, g) => `${devices.motor(port(b))}.run(${mspeed(b, g)})\n`,
     maki_motor_stop: (b) => {
         const m = devices.motor(port(b));
         switch (b.getFieldValue('MODE')) {
@@ -192,20 +219,20 @@ const gens: Record<string, Fn> = {
             '90',
         )})\n`,
     maki_drive_drive: (b, g) =>
-        `${devices.robot()}.drive(${val(b, g, 'SPEED', '100')}, ${val(
+        `${devices.robot()}.drive(ROBOT_MAX_SPEED * robot_pct(${val(
             b,
             g,
-            'TURN',
-            '0',
-        )})\n`,
+            'SPEED',
+            '50',
+        )}), ROBOT_MAX_TURN * robot_pct(${val(b, g, 'TURN', '0')}))\n`,
     maki_drive_stop: () => `${devices.robot()}.stop()\n`,
     maki_drive_speed: (b, g) =>
-        `${devices.robot()}.settings(straight_speed=${val(
+        `${devices.robot()}.settings(straight_speed=ROBOT_MAX_SPEED * robot_pct(${val(
             b,
             g,
             'STRAIGHT',
-            '200',
-        )}, turn_rate=${val(b, g, 'TURN', '150')})\n`,
+            '50',
+        )}), turn_rate=ROBOT_MAX_TURN * robot_pct(${val(b, g, 'TURN', '50')}))\n`,
     maki_drive_reset: () => `${devices.robot()}.reset()\n`,
     maki_drive_distance: () => [`${devices.robot()}.distance()`, Order.FUNCTION_CALL],
     maki_drive_angle: () => [`${devices.robot()}.angle()`, Order.FUNCTION_CALL],

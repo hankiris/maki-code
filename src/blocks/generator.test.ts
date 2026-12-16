@@ -110,7 +110,7 @@ test('產生完整的 Pybricks 程式', () => {
     expect(code).toContain('robot.use_gyro(True)');
     expect(code).toContain('robot.straight(300)');
     expect(code).toContain(
-        'while True:\n    if color_E.color() == Color.BLACK:\n        robot.turn(90)\n    motor_A.run_angle(500, 180, wait=True)\n    wait(1)\n',
+        'while True:\n    if color_E.color() == Color.BLACK:\n        robot.turn(90)\n    motor_A.run_angle(motor_speed(motor_A, 500), 180, wait=True)\n    wait(1)\n',
     );
     expect(code).not.toContain('hub.light.on');
 });
@@ -347,5 +347,53 @@ test('馬達轉到固定位置', () => {
         }),
     );
     expect(code).toContain('motor_C = Motor(Port.C)');
-    expect(code).toContain('motor_C.run_target(300, -90, wait=True)');
+    expect(code).toContain(
+        'motor_C.run_target(motor_speed(motor_C, 300), -90, wait=True)',
+    );
+});
+
+test('速度用百分比', () => {
+    const code = generateProgram(
+        ws({
+            blocks: {
+                languageVersion: 0,
+                blocks: [
+                    {
+                        type: 'maki_start',
+                        next: {
+                            block: {
+                                type: 'maki_motor_run',
+                                fields: { PORT: 'D' },
+                                inputs: { SPEED: num(80) },
+                                next: {
+                                    block: {
+                                        type: 'maki_drive_speed',
+                                        inputs: { STRAIGHT: num(60), TURN: num(30) },
+                                        next: {
+                                            block: {
+                                                type: 'maki_drive_drive',
+                                                inputs: {
+                                                    SPEED: num(50),
+                                                    TURN: num(-20),
+                                                },
+                                            },
+                                        },
+                                    },
+                                },
+                            },
+                        },
+                    },
+                ],
+            },
+        }),
+    );
+    expect(code).toContain('def motor_speed(motor, percent):');
+    expect(code).toContain('motor_D.run(motor_speed(motor_D, 80))');
+    expect(code).toContain('ROBOT_MAX_SPEED = robot.settings()[0] / 0.4');
+    expect(code).toContain(
+        'robot.settings(straight_speed=ROBOT_MAX_SPEED * robot_pct(60), turn_rate=ROBOT_MAX_TURN * robot_pct(30))',
+    );
+    expect(code).toContain(
+        'robot.drive(ROBOT_MAX_SPEED * robot_pct(50), ROBOT_MAX_TURN * robot_pct(-20))',
+    );
 });
