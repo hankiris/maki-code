@@ -11,6 +11,7 @@ type SideView = 'off' | 'docs';
 import SplitterLayout from 'react-splitter-layout';
 import { useLocalStorage, useTernaryDarkMode } from 'usehooks-ts';
 import Activities from '../activities/Activities';
+import Dashboard from '../dashboard/Dashboard';
 import DfuWindowsDriverInstallDialog from '../firmware/dfuWindowsDriverInstallDialog/DfuWindowsDriverInstallDialog';
 import { InstallPybricksDialog } from '../firmware/installPybricksDialog/InstallPybricksDialog';
 import RestoreOfficialDialog from '../firmware/restoreOfficialDialog/RestoreOfficialDialog';
@@ -163,11 +164,16 @@ const App: React.FunctionComponent = () => {
                                 className="pb-app-terminal"
                                 aria-label={i18n.translate('landmark.terminal')}
                             >
-                                <React.Suspense
-                                    fallback={<Spinner className="h-100" />}
-                                >
-                                    <Terminal />
-                                </React.Suspense>
+                                <div className="pb-app-bottom">
+                                    <Dashboard />
+                                    <div className="pb-app-bottom-terminal">
+                                        <React.Suspense
+                                            fallback={<Spinner className="h-100" />}
+                                        >
+                                            <Terminal />
+                                        </React.Suspense>
+                                    </div>
+                                </div>
                             </aside>
                         </SplitterLayout>
                         <aside

@@ -27,12 +27,15 @@ export const downloadAndRun = createAction(
         useLegacyDownload: boolean,
         useLegacyStartUserProgram: boolean,
         slot: number,
+        /** 指定要執行的程式（例如數值監看程式），不給就執行目前開啟的檔案。 */
+        program?: string,
     ) => ({
         type: 'hub.action.downloadAndRun',
         fileFormat,
         useLegacyDownload,
         useLegacyStartUserProgram,
         slot,
+        program,
     }),
 );
 

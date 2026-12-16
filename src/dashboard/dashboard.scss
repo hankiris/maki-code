@@ -1,0 +1,220 @@
+// SPDX-License-Identifier: MIT
+// Copyright (c) 2026 Maki 程式工坊
+
+// 下方區域：左邊數值面板、右邊輸出視窗
+.pb-app-terminal {
+    padding: 0 !important;
+}
+
+.pb-app-bottom {
+    display: flex;
+    flex-direction: row;
+    height: 100%;
+    min-height: 0;
+
+    &-terminal {
+        flex: 1 1 40%;
+        min-width: 200px;
+        height: 100%;
+        padding: 8px 0 0 8px;
+        border-left: 1px solid #e3e5ea;
+
+        .bp5-dark & {
+            border-left-color: #3a3b42;
+        }
+    }
+}
+
+.pb-dash {
+    flex: 0 1 60%;
+    min-width: 0;
+    display: flex;
+    flex-direction: column;
+    background: #f7f8fa;
+    color: #575e75;
+    font-family: 'Noto Sans TC', 'Microsoft JhengHei', 'PingFang TC', sans-serif;
+
+    .bp5-dark & {
+        background: #24252b;
+        color: #d8d9de;
+    }
+
+    &-header {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        padding: 6px 10px;
+        flex: none;
+
+        h3 {
+            margin: 0;
+            font-size: 14px;
+            white-space: nowrap;
+        }
+    }
+
+    &-status {
+        flex: 1;
+        font-size: 12px;
+        min-width: 0;
+        overflow: hidden;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+    }
+
+    &-live {
+        color: #00b140;
+        font-weight: bold;
+    }
+
+    &-btn {
+        flex: none;
+        border: none;
+        border-radius: 999px;
+        padding: 5px 14px;
+        font: bold 12px inherit;
+        font-family: inherit;
+        background: #00b140;
+        color: #fff;
+        cursor: pointer;
+
+        &:disabled {
+            opacity: 0.4;
+            cursor: not-allowed;
+        }
+
+        &-stop {
+            background: #f2453d;
+        }
+    }
+
+    &-grid {
+        flex: 1;
+        min-height: 0;
+        overflow-y: auto;
+        display: grid;
+        grid-template-columns: repeat(auto-fill, minmax(140px, 1fr));
+        gap: 8px;
+        padding: 0 10px 10px;
+        align-content: start;
+    }
+
+    &-stale .pb-dash-card:not(.pb-dash-empty) {
+        opacity: 0.5;
+    }
+
+    &-card {
+        background: #fff;
+        border-radius: 12px;
+        border: 1px solid #e3e5ea;
+        border-top: 4px solid var(--dash-colour, #c8ccd6);
+        padding: 6px 8px 4px;
+        display: flex;
+        flex-direction: column;
+        min-height: 88px;
+
+        .bp5-dark & {
+            background: #2f3037;
+            border-color: #3a3b42;
+            border-top-color: var(--dash-colour, #4a4b53);
+        }
+
+        &-head {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        &-body {
+            display: flex;
+            gap: 10px;
+            flex: 1;
+            align-items: flex-end;
+            margin-top: 4px;
+        }
+    }
+
+    &-empty {
+        border-style: dashed;
+        border-top-width: 1px;
+        background: transparent;
+        opacity: 0.7;
+
+        .bp5-dark & {
+            background: transparent;
+        }
+    }
+
+    &-port {
+        width: 22px;
+        height: 22px;
+        border-radius: 50%;
+        background: #575e75;
+        color: #fff;
+        font-weight: bold;
+        font-size: 12px;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        flex: none;
+
+        &-hub {
+            width: auto;
+            border-radius: 999px;
+            padding: 0 8px;
+            background: #ffab19;
+        }
+    }
+
+    &-kind {
+        font-size: 12px;
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+    }
+
+    &-big {
+        min-width: 0;
+
+        &-value {
+            font-size: 20px;
+            font-weight: bold;
+            line-height: 1.1;
+            color: #2b2d38;
+            white-space: nowrap;
+            display: flex;
+            align-items: center;
+            gap: 4px;
+
+            .bp5-dark & {
+                color: #fff;
+            }
+        }
+
+        &-unit {
+            font-size: 11px;
+            font-weight: normal;
+            margin-left: 2px;
+            color: #8a8fa3;
+        }
+
+        &-label {
+            font-size: 11px;
+            color: #8a8fa3;
+        }
+    }
+
+    &-swatch {
+        display: inline-block;
+        width: 16px;
+        height: 16px;
+        border-radius: 50%;
+        border: 1px solid rgba(0, 0, 0, 0.25);
+    }
+
+    &-spark {
+        width: 100%;
+        height: 18px;
+        margin-top: 3px;
+    }
+}

@@ -16,6 +16,8 @@ import { useDispatch } from 'react-redux';
 import { useTernaryDarkMode } from 'usehooks-ts';
 import { Terminal as XTerm } from 'xterm';
 import { FitAddon } from 'xterm-addon-fit';
+import { dashboardStore, parseMonitorLine } from '../dashboard/data';
+import { MonitorLineFilter } from '../dashboard/lineFilter';
 import { TracebackWatcher } from '../errorHelp/tracebackWatcher';
 import { isMacOS } from '../utils/os';
 import { TerminalContext } from './TerminalContext';
@@ -183,8 +185,18 @@ const Terminal: React.FunctionComponent = () => {
     useEffect(() => {
         // 遇到 Python 錯誤時，自動在後面補上中文說明
         const watcher = new TracebackWatcher((t) => xterm.write(t));
+        // 監看程式的數值行送到數值面板，不顯示在輸出視窗
+        const filter = new MonitorLineFilter(
+            (t) => watcher.feed(t),
+            (line) => {
+                const snap = parseMonitorLine(line);
+                if (snap) {
+                    dashboardStore.push(snap);
+                }
+            },
+        );
         const subscription = terminalStream.dataSource.observable.subscribe({
-            next: (d) => watcher.feed(d),
+            next: (d) => filter.feed(d),
         });
 
         return () => {

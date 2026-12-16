@@ -23,8 +23,10 @@ export const didFailToCompile = createAction((err: string[]) => ({
     err,
 }));
 
-export const mpyCompileMulti6 = createAction(() => ({
+export const mpyCompileMulti6 = createAction((program?: string) => ({
     type: 'mpy.action.compileMulti6',
+    /** 指定要編譯的程式；不給就編譯目前開啟的檔案。 */
+    program,
 }));
 
 export const mpyDidCompileMulti6 = createAction((file: Blob) => ({

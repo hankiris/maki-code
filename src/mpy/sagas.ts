@@ -107,33 +107,44 @@ function* handleCompile(action: ReturnType<typeof compile>): Generator {
  * This includes the file currently open in the editor and any imported modules
  * that can be found in the user file system.
  */
-function* handleCompileMulti6(): Generator {
-    // REVISIT: should we be getting the active file here or have it as an
-    // action parameter?
-
-    const fileUuid = yield* select((s: RootState) => s.editor.activeFileUuid);
-
-    if (!fileUuid) {
-        // TODO: error needs to be translated
-        yield* put(mpyDidFailToCompileMulti6(['no active file']));
-        return;
-    }
-
-    const db = yield* getContext<FileStorageDb>('fileStorage');
-    const metadata = yield* call(() => db.metadata.get(fileUuid));
-
-    if (!metadata) {
-        // TODO: error needs to be translated
-        yield* put(mpyDidFailToCompileMulti6(['file not found in database']));
-        return;
-    }
-
+function* handleCompileMulti6(action: ReturnType<typeof mpyCompileMulti6>): Generator {
     const useLegacyMainModule = yield* select(
         (s: RootState) => s.hub.useLegacyMainModule,
     );
 
-    const mainPyContents = yield* editorGetValue();
-    const mainPyPath = metadata.path ?? '__main__.py';
+    const db = yield* getContext<FileStorageDb>('fileStorage');
+
+    let mainPyContents: string;
+    let mainPyPath: string;
+
+    if (action.program !== undefined) {
+        // 指定的程式（例如數值監看程式），不需要開啟的檔案
+        mainPyContents = action.program;
+        mainPyPath = 'maki_monitor.py';
+    } else {
+        // REVISIT: should we be getting the active file here or have it as an
+        // action parameter?
+
+        const fileUuid = yield* select((s: RootState) => s.editor.activeFileUuid);
+
+        if (!fileUuid) {
+            // TODO: error needs to be translated
+            yield* put(mpyDidFailToCompileMulti6(['no active file']));
+            return;
+        }
+
+        const metadata = yield* call(() => db.metadata.get(fileUuid));
+
+        if (!metadata) {
+            // TODO: error needs to be translated
+            yield* put(mpyDidFailToCompileMulti6(['file not found in database']));
+            return;
+        }
+
+        mainPyContents = yield* editorGetValue();
+        mainPyPath = metadata.path ?? '__main__.py';
+    }
+
     const mainPyName = useLegacyMainModule
         ? '__main__'
         : mainPyPath.replace(/\.[^.]+$/, '');
