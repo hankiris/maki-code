@@ -325,3 +325,27 @@ test('中文名稱保持中文，而且不用主機上沒有的模組', () => {
     expect(code).not.toContain('numbers');
     expect(code).toMatch(/\n畫_正方形\(\)\n/);
 });
+
+test('馬達轉到固定位置', () => {
+    const code = generateProgram(
+        ws({
+            blocks: {
+                languageVersion: 0,
+                blocks: [
+                    {
+                        type: 'maki_start',
+                        next: {
+                            block: {
+                                type: 'maki_motor_run_target',
+                                fields: { PORT: 'C', WAIT: 'True' },
+                                inputs: { SPEED: num(300), TARGET: num(-90) },
+                            },
+                        },
+                    },
+                ],
+            },
+        }),
+    );
+    expect(code).toContain('motor_C = Motor(Port.C)');
+    expect(code).toContain('motor_C.run_target(300, -90, wait=True)');
+});

@@ -148,6 +148,13 @@ const gens: Record<string, Fn> = {
             'ANGLE',
             '360',
         )}, wait=${b.getFieldValue('WAIT')})\n`,
+    maki_motor_run_target: (b, g) =>
+        `${devices.motor(port(b))}.run_target(${val(b, g, 'SPEED', '500')}, ${val(
+            b,
+            g,
+            'TARGET',
+            '0',
+        )}, wait=${b.getFieldValue('WAIT')})\n`,
     maki_motor_run_time: (b, g) =>
         `${devices.motor(port(b))}.run_time(${val(b, g, 'SPEED', '500')}, ${val(
             b,

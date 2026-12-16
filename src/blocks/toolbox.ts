@@ -5,6 +5,9 @@ import { COLOR } from './definitions';
 
 const n = (v: number) => ({ shadow: { type: 'math_number', fields: { NUM: v } } });
 
+/** 積木清單裡的小標題。 */
+const label = (text: string) => ({ kind: 'label', text });
+
 const block = (
     type: string,
     inputs?: Record<string, unknown>,
@@ -25,11 +28,15 @@ export const toolbox = {
             name: '馬達',
             colour: COLOR.motor,
             contents: [
+                label('設定'),
+                block('maki_motor_reset'),
+                label('動作'),
                 block('maki_motor_run_angle', { SPEED: n(500), ANGLE: n(360) }),
+                block('maki_motor_run_target', { SPEED: n(500), TARGET: n(0) }),
                 block('maki_motor_run_time', { SPEED: n(500), TIME: n(1000) }),
                 block('maki_motor_run', { SPEED: n(500) }),
                 block('maki_motor_stop'),
-                block('maki_motor_reset'),
+                label('數值'),
                 block('maki_motor_angle'),
                 block('maki_motor_speed'),
             ],
@@ -39,14 +46,17 @@ export const toolbox = {
             name: '移動',
             colour: COLOR.drive,
             contents: [
+                label('設定'),
                 block('maki_drive_setup', undefined, { LEFT: 'A', RIGHT: 'B' }),
+                block('maki_drive_speed', { STRAIGHT: n(200), TURN: n(150) }),
+                block('maki_drive_reset'),
+                label('動作'),
                 block('maki_drive_straight', { DIST: n(200) }),
                 block('maki_drive_turn', { ANGLE: n(90) }),
                 block('maki_drive_curve', { RADIUS: n(150), ANGLE: n(90) }),
                 block('maki_drive_drive', { SPEED: n(150), TURN: n(0) }),
                 block('maki_drive_stop'),
-                block('maki_drive_speed', { STRAIGHT: n(200), TURN: n(150) }),
-                block('maki_drive_reset'),
+                label('數值'),
                 block('maki_drive_distance'),
                 block('maki_drive_angle'),
             ],

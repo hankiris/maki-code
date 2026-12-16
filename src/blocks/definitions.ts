@@ -88,6 +88,22 @@ const definitions = [
         tooltip: '讓馬達轉指定的角度。速度單位是「度／秒」，360 度是一圈。',
     },
     {
+        type: 'maki_motor_run_target',
+        message0: '馬達 %1 以速度 %2 轉到 %3 度的位置 %4',
+        args0: [
+            portField(),
+            valueIn('SPEED'),
+            valueIn('TARGET'),
+            { type: 'field_dropdown', name: 'WAIT', options: WAIT_OPTIONS },
+        ],
+        inputsInline: true,
+        previousStatement: null,
+        nextStatement: null,
+        colour: COLOR.motor,
+        tooltip:
+            '讓馬達轉到固定的位置，不管它現在在哪裡。0 度是馬達上標記對齊的位置，或用「角度歸零」設定的位置。常用在手臂、夾爪回到固定位置。',
+    },
+    {
         type: 'maki_motor_run_time',
         message0: '馬達 %1 以速度 %2 轉 %3 毫秒 %4',
         args0: [
@@ -154,7 +170,7 @@ const definitions = [
     {
         type: 'maki_drive_setup',
         message0:
-            '設定車子：左輪 %1 右輪 %2 %3 輪子直徑 %4 公釐 兩輪距離 %5 公釐 %6 用陀螺儀走直線 %7',
+            '設定車子：左輪 %1 右輪 %2 %3 輪子直徑 %4 mm 兩輪距離 %5 mm %6 用陀螺儀走直線 %7',
         args0: [
             portField('LEFT'),
             portField('RIGHT'),
@@ -168,17 +184,17 @@ const definitions = [
         nextStatement: null,
         colour: COLOR.drive,
         tooltip:
-            '告訴主機車子長什麼樣子。放在「當程式開始」的第一個。SPIKE 小輪子直徑是 56 公釐。沒放這個積木時，會用左輪 A、右輪 B、56、112。',
+            '告訴主機車子長什麼樣子。放在「當程式開始」的第一個。SPIKE 小輪子直徑是 56 mm。沒放這個積木時，會用左輪 A、右輪 B、56、112。',
     },
     {
         type: 'maki_drive_straight',
-        message0: '車子直走 %1 公釐',
+        message0: '車子直走 %1 mm',
         args0: [valueIn('DIST')],
         inputsInline: true,
         previousStatement: null,
         nextStatement: null,
         colour: COLOR.drive,
-        tooltip: '往前走指定的距離，負數會往後退。10 公釐 = 1 公分。',
+        tooltip: '往前走指定的距離，負數會往後退。10 mm = 1 公分。',
     },
     {
         type: 'maki_drive_turn',
@@ -192,7 +208,7 @@ const definitions = [
     },
     {
         type: 'maki_drive_curve',
-        message0: '車子沿半徑 %1 公釐的弧線轉 %2 度',
+        message0: '車子沿半徑 %1 mm 的弧線轉 %2 度',
         args0: [valueIn('RADIUS'), valueIn('ANGLE')],
         inputsInline: true,
         previousStatement: null,
@@ -202,7 +218,7 @@ const definitions = [
     },
     {
         type: 'maki_drive_drive',
-        message0: '車子以速度 %1 公釐/秒 轉向 %2 度/秒 一直走',
+        message0: '車子以速度 %1 mm/秒 轉向 %2 度/秒 一直走',
         args0: [valueIn('SPEED'), valueIn('TURN')],
         inputsInline: true,
         previousStatement: null,
@@ -221,7 +237,7 @@ const definitions = [
     },
     {
         type: 'maki_drive_speed',
-        message0: '設定車子 直走速度 %1 公釐/秒 轉彎速度 %2 度/秒',
+        message0: '設定車子 直走速度 %1 mm/秒 轉彎速度 %2 度/秒',
         args0: [valueIn('STRAIGHT'), valueIn('TURN')],
         inputsInline: true,
         previousStatement: null,
@@ -242,7 +258,7 @@ const definitions = [
         message0: '車子走了多遠',
         output: 'Number',
         colour: COLOR.drive,
-        tooltip: '從歸零之後，車子走了幾公釐。',
+        tooltip: '從歸零之後，車子走了幾 mm。',
     },
     {
         type: 'maki_drive_angle',
@@ -294,7 +310,7 @@ const definitions = [
     },
     {
         type: 'maki_distance',
-        message0: '超音波感測器 %1 的距離（公釐）',
+        message0: '超音波感測器 %1 的距離（mm）',
         args0: [portField()],
         output: 'Number',
         colour: COLOR.sensor,

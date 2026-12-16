@@ -14,6 +14,7 @@ import {
     serializeBlocksFile,
     setupBlocks,
 } from './generator';
+import { myBlocksFlyout } from './myBlocksFlyout';
 import { darkTheme, lightTheme, registerTheme } from './theme';
 import { toolbox } from './toolbox';
 import './blocks.scss';
@@ -86,6 +87,7 @@ const BlocksPane: React.FunctionComponent<BlocksPaneProps> = ({
             grid: { spacing: 40, length: 2, colour: '#D9DCE3', snap: false },
         });
         workspaceRef.current = ws;
+        ws.registerToolboxCategoryCallback('PROCEDURE', myBlocksFlyout);
         // 方便除錯：在瀏覽器主控台可用 window.makiWorkspace 查看積木
         (window as unknown as { makiWorkspace: unknown }).makiWorkspace = ws;
 
