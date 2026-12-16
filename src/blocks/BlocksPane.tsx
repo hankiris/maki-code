@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: MIT
-// Copyright (c) 2026 Maki 程式工坊
+// Copyright (c) 2026 PYB-TW
 //
 // 積木編輯區。開啟積木檔時顯示在 Python 編輯器左邊，
 // 積木一改變就把產生的 Python 寫回編輯器，存檔與執行都沿用原本的流程。

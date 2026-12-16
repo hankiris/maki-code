@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: MIT
-// Copyright (c) 2026 Maki 程式工坊
+// Copyright (c) 2026 PYB-TW
 //
 // 把積木轉成 Pybricks Python，以及積木檔案的存取格式。
 
@@ -12,7 +12,7 @@ import { registerBlocks } from './definitions';
 /** 積木資料存在 Python 檔最後一行的註解裡。 */
 export const BLOCKS_MARKER = '# MAKI-BLOCKS:';
 
-const HEADER_COMMENT = '# 這個程式是用 Maki 程式工坊的積木做的。要修改請回到積木畫面。';
+const HEADER_COMMENT = '# 這個程式是用 PYB-TW 的積木做的。要修改請回到積木畫面。';
 
 type DriveConfig = {
     left: string;

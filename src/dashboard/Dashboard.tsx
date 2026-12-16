@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: MIT
-// Copyright (c) 2026 Maki 程式工坊
+// Copyright (c) 2026 PYB-TW
 //
 // SPIKE 風格的即時數值面板：每個埠一張卡片，加上主機卡片。
 

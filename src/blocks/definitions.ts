@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: MIT
-// Copyright (c) 2026 Maki 程式工坊
+// Copyright (c) 2026 PYB-TW
 //
 // 給國小中高年級用的中文積木。每個積木都對應一行 Pybricks Python。
 

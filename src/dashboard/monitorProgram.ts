@@ -1,12 +1,12 @@
 // SPDX-License-Identifier: MIT
-// Copyright (c) 2026 Maki 程式工坊
+// Copyright (c) 2026 PYB-TW
 //
 // 下載到主機執行的「監看程式」：自動找出 A–F 埠接了什麼，
 // 每 0.1 秒印出一行以 @@MK 開頭的數值，網頁收到後顯示在數值面板。
 
 export const MONITOR_PREFIX = '@@MK ';
 
-export const monitorProgram = `# Maki 程式工坊：即時數值監看程式（自動產生）
+export const monitorProgram = `# PYB-TW：即時數值監看程式（自動產生）
 from pybricks.hubs import PrimeHub
 from pybricks.pupdevices import Motor, ColorSensor, UltrasonicSensor, ForceSensor
 from pybricks.parameters import Port, Color

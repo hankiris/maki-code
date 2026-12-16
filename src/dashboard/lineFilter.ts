@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: MIT
-// Copyright (c) 2026 Maki 程式工坊
+// Copyright (c) 2026 PYB-TW
 //
 // 從主機的輸出中挑出監看資料行（@@MK 開頭），交給數值面板，
 // 其他文字照常顯示在輸出視窗。

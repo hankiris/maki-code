@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: MIT
-// Copyright (c) 2026 Maki 程式工坊
+// Copyright (c) 2026 PYB-TW
 //
 // 把 MicroPython / Pybricks 的英文錯誤訊息，翻成國小中高年級看得懂的中文說明。
 

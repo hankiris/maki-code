@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: MIT
-// Copyright (c) 2026 Maki 程式工坊
+// Copyright (c) 2026 PYB-TW
 //
 // 積木區外觀：仿 SPIKE／Scratch 的分類選單（彩色圓點＋文字）與明亮配色。
 

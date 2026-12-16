@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: MIT
-// Copyright (c) 2026 Maki 程式工坊
+// Copyright (c) 2026 PYB-TW
 //
 // 監看輸出視窗的文字，遇到 Python 的 Traceback 時，在後面補上中文說明。
 
