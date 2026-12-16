@@ -88,6 +88,24 @@
         }
     }
 
+    &-reminder {
+        flex: none;
+        margin: 0 10px 8px;
+        padding: 6px 10px;
+        border-radius: 8px;
+        background: #fff4d6;
+        border: 1px solid #ffcf5c;
+        color: #8a5a00;
+        font-size: 13px;
+        font-weight: bold;
+
+        .bp5-dark & {
+            background: #4a3b12;
+            border-color: #8a6a1a;
+            color: #ffd98a;
+        }
+    }
+
     &-grid {
         flex: 1;
         min-height: 0;

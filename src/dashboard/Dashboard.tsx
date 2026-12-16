@@ -5,6 +5,7 @@
 
 import React, { useEffect, useReducer, useRef } from 'react';
 import { useDispatch } from 'react-redux';
+import { useLocalStorage } from 'usehooks-ts';
 import { downloadAndRun, hubStopUserProgram } from '../hub/actions';
 import { HubRuntimeState } from '../hub/reducers';
 import { useSelector } from '../reducers';
@@ -177,6 +178,12 @@ const Dashboard: React.FunctionComponent = () => {
         selectedSlot,
     } = useSelector((s) => s.hub);
     const monitoringRef = useRef(false);
+    // 監看程式會取代主機上的程式；記住這件事，直到使用者重新傳自己的程式
+    const [needsReupload, setNeedsReupload] = useLocalStorage(
+        'dashboard.needsReupload',
+        false,
+    );
+    const startingMonitorRef = useRef(false);
 
     // 收到資料就重畫；另外每 0.5 秒檢查一次資料是不是過期了
     useEffect(() => dashboardStore.subscribe(forceUpdate), []);
@@ -196,8 +203,23 @@ const Dashboard: React.FunctionComponent = () => {
         monitoringRef.current = false;
     }
 
+    // 開始下載程式時，判斷是監看程式還是使用者自己的程式
+    useEffect(() => {
+        if (runtime !== HubRuntimeState.Loading) {
+            return;
+        }
+        if (startingMonitorRef.current) {
+            startingMonitorRef.current = false;
+        } else {
+            // 使用者按了執行鍵，主機上已經是自己的程式了
+            setNeedsReupload(false);
+        }
+    }, [runtime, setNeedsReupload]);
+
     const start = () => {
         monitoringRef.current = true;
+        startingMonitorRef.current = true;
+        setNeedsReupload(true);
         dispatch(
             downloadAndRun(
                 preferredFileFormat,
@@ -239,12 +261,20 @@ const Dashboard: React.FunctionComponent = () => {
                         className="pb-dash-btn"
                         disabled={!idle}
                         onClick={start}
-                        title="會把監看程式下載到主機執行。看完後，請再按一次執行鍵把自己的程式下載回去。"
+                        title="會把監看程式傳到主機執行，取代主機上原本的程式。看完後，請再按一次執行鍵把自己的程式傳回去。"
                     >
                         ▶ 開始監看
                     </button>
                 )}
             </header>
+            {needsReupload && (
+                <div className="pb-dash-reminder" role="status">
+                    ⚠️{' '}
+                    {live || busy
+                        ? '監看結束後，記得按綠色「執行」鍵，把你的程式重新傳到主機！'
+                        : '主機上現在是監看程式。請按綠色「執行」鍵，把你的程式重新傳到主機！'}
+                </div>
+            )}
             <div className={live ? 'pb-dash-grid' : 'pb-dash-grid pb-dash-stale'}>
                 {PORT_NAMES.map((p) => {
                     const v = snap.ports[p];

@@ -198,3 +198,91 @@ test('檔案格式可以存回再讀出', () => {
     expect(generateProgram(w2)).toBe(generateProgram(w));
     expect(isBlocksFile(newBlocksFileContent())).toBe(true);
 });
+
+test('我的積木（函式）', () => {
+    const code = generateProgram(
+        ws({
+            variables: [{ name: '次數', id: 'v1' }],
+            blocks: {
+                languageVersion: 0,
+                blocks: [
+                    {
+                        type: 'procedures_defnoreturn',
+                        x: 300,
+                        fields: { NAME: 'square' },
+                        inputs: {
+                            STACK: {
+                                block: {
+                                    type: 'controls_repeat_ext',
+                                    inputs: {
+                                        TIMES: num(4),
+                                        DO: {
+                                            block: {
+                                                type: 'maki_drive_straight',
+                                                inputs: { DIST: num(200) },
+                                                next: {
+                                                    block: {
+                                                        type: 'maki_drive_turn',
+                                                        inputs: { ANGLE: num(90) },
+                                                        next: {
+                                                            block: {
+                                                                type: 'math_change',
+                                                                fields: {
+                                                                    VAR: { id: 'v1' },
+                                                                },
+                                                                inputs: {
+                                                                    DELTA: num(1),
+                                                                },
+                                                            },
+                                                        },
+                                                    },
+                                                },
+                                            },
+                                        },
+                                    },
+                                },
+                            },
+                        },
+                    },
+                    {
+                        type: 'maki_start',
+                        next: {
+                            block: {
+                                type: 'procedures_callnoreturn',
+                                extraState: { name: 'square' },
+                                next: {
+                                    block: {
+                                        type: 'procedures_callnoreturn',
+                                        extraState: { name: 'square' },
+                                    },
+                                },
+                            },
+                        },
+                    },
+                ],
+            },
+        }),
+    );
+    expect(code).toContain('robot = DriveBase(');
+    expect(code).toMatch(/def square\(\):\n {4}global /);
+    expect(code).toContain('        robot.straight(200)');
+    expect(code).toMatch(/\nsquare\(\)\nsquare\(\)\n$/);
+    expect(code.indexOf('def square')).toBeLessThan(code.indexOf('\nsquare()'));
+});
+
+test('中文名稱保持中文，而且不用主機上沒有的模組', () => {
+    const code = generateProgram(ws({
+        variables: [{ name: '圈數', id: 'v' }],
+        blocks: { languageVersion: 0, blocks: [
+            { type: 'procedures_defnoreturn', fields: { NAME: '畫 正方形' },
+              inputs: { STACK: { block: { type: 'math_change', fields: { VAR: { id: 'v' } }, inputs: { DELTA: num(1) } } } } },
+            { type: 'maki_start', next: { block: { type: 'procedures_callnoreturn', extraState: { name: '畫 正方形' },
+                next: { block: { type: 'maki_wait', inputs: { TIME: { block: { type: 'math_random_int', inputs: { FROM: num(1), TO: num(9) } } } } } } } } },
+        ] },
+    }));
+    expect(code).toContain('圈數 = 0');
+    expect(code).toContain('def 畫_正方形():\n    global 圈數\n    圈數 += 1');
+    expect(code).toContain('import urandom as random');
+    expect(code).not.toContain('numbers');
+    expect(code).toMatch(/\n畫_正方形\(\)\n/);
+});

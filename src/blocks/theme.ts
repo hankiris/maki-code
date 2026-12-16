@@ -13,7 +13,7 @@ const blockStyles = {
     text_blocks: { colourPrimary: COLOR.operator },
     loop_blocks: { colourPrimary: COLOR.wait },
     variable_blocks: { colourPrimary: COLOR.variable },
-    procedure_blocks: { colourPrimary: '#FF6680' },
+    procedure_blocks: { colourPrimary: COLOR.myblock },
 };
 
 export const lightTheme = Blockly.Theme.defineTheme('maki-light', {

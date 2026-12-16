@@ -16,6 +16,7 @@ export const COLOR = {
     sensor: '#3DC1E5',
     operator: '#59C059',
     variable: '#FF8C1A',
+    myblock: '#FF6680',
 };
 
 export const PORTS: [string, string][] = ['A', 'B', 'C', 'D', 'E', 'F'].map((p) => [

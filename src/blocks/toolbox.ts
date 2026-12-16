@@ -137,5 +137,11 @@ export const toolbox = {
             colour: COLOR.variable,
             custom: 'VARIABLE',
         },
+        {
+            kind: 'category',
+            name: '我的積木',
+            colour: COLOR.myblock,
+            custom: 'PROCEDURE',
+        },
     ],
 };

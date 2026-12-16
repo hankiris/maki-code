@@ -245,6 +245,13 @@ const gens: Record<string, Fn> = {
         `hub.speaker.beep(${val(b, g, 'FREQ', '500')}, ${val(b, g, 'TIME', '100')})\n`,
     maki_volume: (b) => `hub.speaker.volume(${b.getFieldValue('VOLUME')})\n`,
 
+    // Blockly 原本會用 numbers 模組檢查型別，但主機上的 MicroPython 沒有這個模組
+    math_change: (b, g) => {
+        const v = g.getVariableName(b.getFieldValue('VAR'));
+        const delta = g.valueToCode(b, 'DELTA', Order.ADDITIVE) || '0';
+        return `${v} += ${delta}\n`;
+    },
+
     maki_wait: (b, g) => `wait(${val(b, g, 'TIME', '1000')})\n`,
     maki_wait_until: (b, g) =>
         `while not (${cond(b, g, 'COND')}):\n${g.INDENT}wait(10)\n`,
@@ -265,6 +272,25 @@ export function setupBlocks(): void {
     ready = true;
     // 內建積木（如果、重複、數學）使用 Blockly 官方的繁體中文
     Blockly.setLocale(zhHant as unknown as { [key: string]: string });
+    // 「我的積木」用孩子看得懂的說法（仿 SPIKE／Scratch 的「定義」）
+    Object.assign(Blockly.Msg, {
+        PROCEDURES_DEFNORETURN_TITLE: '定義',
+        PROCEDURES_DEFRETURN_TITLE: '定義',
+        PROCEDURES_DEFNORETURN_PROCEDURE: '我的積木',
+        PROCEDURES_DEFRETURN_PROCEDURE: '我的計算',
+        PROCEDURES_DEFRETURN_RETURN: '回傳',
+        PROCEDURES_BEFORE_PARAMS: '輸入：',
+        PROCEDURES_CALL_BEFORE_PARAMS: '輸入：',
+        PROCEDURES_DEFNORETURN_COMMENT: '',
+        PROCEDURES_DEFRETURN_COMMENT: '',
+        PROCEDURES_MUTATORCONTAINER_TITLE: '輸入',
+        PROCEDURES_MUTATORARG_TITLE: '輸入名稱：',
+        PROCEDURES_DEFNORETURN_TOOLTIP: '把一串積木包成一個新積木，之後可以重複使用。',
+        PROCEDURES_DEFRETURN_TOOLTIP: '做一個會算出結果的新積木。',
+        PROCEDURES_CALLNORETURN_TOOLTIP: '執行「%1」裡面的積木。',
+        PROCEDURES_CREATE_DO: '建立「%1」積木',
+        PROCEDURES_HIGHLIGHT_DEF: '找到這個積木的定義',
+    });
     registerBlocks();
     // 像 SPIKE／Scratch 一樣，「如果」屬於控制（橘色），不是運算（綠色）
     const ifBlock = Blockly.Blocks['controls_if'];
@@ -274,6 +300,20 @@ export function setupBlocks(): void {
         this.setStyle('loop_blocks');
     };
     pythonGenerator.INDENT = '    ';
+    // 讓中文的變數和「我的積木」名稱在 Python 裡保持中文（MicroPython 支援中文名稱），
+    // 不要變成 _E5_9C_88 這種看不懂的編碼
+    (
+        Blockly.Names.prototype as unknown as { safeName: (n: string) => string }
+    ).safeName = function (name: string): string {
+        if (!name) {
+            return 'unnamed';
+        }
+        let safe = name.replace(/\s+/g, '_').replace(/[^\p{L}\p{N}_]/gu, '_');
+        if (/^\p{N}/u.test(safe)) {
+            safe = `my_${safe}`;
+        }
+        return safe;
+    };
     for (const [type, fn] of Object.entries(gens)) {
         pythonGenerator.forBlock[type] = fn as never;
     }
@@ -300,6 +340,25 @@ export function generateProgram(workspace: Blockly.Workspace): string {
 
     pythonGenerator.init(workspace);
 
+    // 變數一開始是 0（像 Scratch 一樣），不是 None，孩子直接「改變」變數才不會出錯
+    const defs = (
+        pythonGenerator as unknown as { definitions_: Record<string, string> }
+    ).definitions_;
+    if (defs.variables) {
+        defs.variables = defs.variables.replace(/ = None$/gm, ' = 0');
+    }
+
+    // 先產生「我的積木」的定義（def），finish() 會把它們放在主程式前面
+    for (const def of workspace.getTopBlocks(true)) {
+        if (
+            (def.type === 'procedures_defnoreturn' ||
+                def.type === 'procedures_defreturn') &&
+            def.isEnabled()
+        ) {
+            pythonGenerator.blockToCode(def);
+        }
+    }
+
     // 只執行接在「當程式開始」下面的積木（像 Scratch 一樣，散落的積木不執行）
     const starts = workspace
         .getTopBlocks(true)
@@ -316,7 +375,12 @@ export function generateProgram(workspace: Blockly.Workspace): string {
     // finish() 會加上變數宣告和 import（例如 random）
     const finished = pythonGenerator.finish(body);
 
-    const main = finished.replace(/\n{3,}/g, '\n\n').trim();
+    const main = finished
+        // 主機上的 MicroPython 模組名稱是 urandom、umath
+        .replace(/^import random$/m, 'import urandom as random')
+        .replace(/^import math$/m, 'import umath as math')
+        .replace(/\n{3,}/g, '\n\n')
+        .trim();
     return main ? `${devices.header()}\n${main}\n` : devices.header();
 }
 
