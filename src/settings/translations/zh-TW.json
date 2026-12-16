@@ -1,0 +1,56 @@
+{
+    "title": "設定與說明",
+    "appearance": {
+        "title": "外觀",
+        "darkMode": {
+            "label": "深色模式",
+            "help": "開啟使用深色畫面，關閉使用淺色畫面。"
+        },
+        "zoom": {
+            "help": "用 {in} 和 {out} 放大或縮小。"
+        }
+    },
+    "firmware": {
+        "title": "韌體",
+        "flashPybricksButton": {
+            "label": "安裝 Pybricks 韌體"
+        },
+        "flashLegoButton": {
+            "label": "還原 {lego} 官方韌體"
+        }
+    },
+    "help": {
+        "title": "說明",
+        "projects": {
+            "label": "範例專案"
+        },
+        "support": {
+            "label": "技術支援"
+        },
+        "chat": {
+            "label": "討論區"
+        },
+        "bugs": {
+            "label": "回報問題"
+        }
+    },
+    "app": {
+        "title": "應用程式",
+        "offlineUseHelp": "已可離線使用。",
+        "install": {
+            "label": "安裝成應用程式"
+        },
+        "checkForUpdate": {
+            "label": "檢查更新"
+        },
+        "restart": {
+            "label": "重新啟動以完成更新"
+        },
+        "about": {
+            "label": "關於"
+        },
+        "tour": {
+            "label": "新手導覽"
+        }
+    }
+}

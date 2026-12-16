@@ -24,7 +24,8 @@ import xcodeTheme from 'monaco-themes/themes/Xcode_default.json';
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { useId } from 'react-aria';
 import { useDispatch } from 'react-redux';
-import { useEffectOnce, useTernaryDarkMode } from 'usehooks-ts';
+import { useEffectOnce, useLocalStorage, useTernaryDarkMode } from 'usehooks-ts';
+import BlocksPane from '../blocks/BlocksPane';
 import { UUID } from '../fileStorage';
 import { useFileStoragePath } from '../fileStorage/hooks';
 import { compile } from '../mpy/actions';
@@ -477,6 +478,21 @@ const Editor: React.FunctionComponent = () => {
         };
     });
 
+    const [isBlocks, setIsBlocks] = useState(false);
+    const [showPython, setShowPython] = useLocalStorage('blocks.showPython', true);
+    const handleTogglePython = useCallback(() => {
+        setShowPython((v) => !v);
+        setTimeout(() => editor?.layout(), 0);
+    }, [editor, setShowPython]);
+    const handleModeChange = useCallback(
+        (blocks: boolean) => {
+            setIsBlocks(blocks);
+            // 版面改變後要重新計算 Python 編輯器的大小
+            setTimeout(() => editor?.layout(), 0);
+        },
+        [editor],
+    );
+
     const isEmpty = useSelector((s) => s.editor.openFileUuids.length === 0);
     const { activeFileUuid } = useSelector((s) => s.editor);
     const fileName = useFileStoragePath(activeFileUuid ?? ('' as UUID));
@@ -486,7 +502,12 @@ const Editor: React.FunctionComponent = () => {
             <EditorTabs onChange={() => editor?.focus()} />
             <ResizeSensor onResize={() => editor?.layout()}>
                 <ContextMenu
-                    className={classNames('pb-editor-tabpanel', isEmpty && 'pb-empty')}
+                    className={classNames(
+                        'pb-editor-tabpanel',
+                        isEmpty && 'pb-empty',
+                        isBlocks && 'pb-blocks-mode',
+                        isBlocks && !showPython && 'pb-python-hidden',
+                    )}
                     role="tabpanel"
                     aria-label={isEmpty ? i18n.translate('welcome') : fileName}
                     // NB: we have to create a new context menu each time it is
@@ -496,6 +517,12 @@ const Editor: React.FunctionComponent = () => {
                     popoverProps={popoverProps}
                 >
                     <Welcome isVisible={isEmpty} />
+                    <BlocksPane
+                        editor={editor}
+                        onModeChange={handleModeChange}
+                        showPython={showPython}
+                        onTogglePython={handleTogglePython}
+                    />
                     <div className="pb-editor-monaco" ref={editorRef} />
                 </ContextMenu>
             </ResizeSensor>

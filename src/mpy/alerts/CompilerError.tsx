@@ -6,6 +6,7 @@ import { Code, Error } from '@blueprintjs/icons';
 import React, { useMemo } from 'react';
 import { useDispatch } from 'react-redux';
 import { editorGoto } from '../../editor/actions';
+import { describeLocation, explainError } from '../../errorHelp/explain';
 import { useFileStorageUuid } from '../../fileStorage/hooks';
 import type { CreateToast } from '../../toasterTypes';
 import { useI18n } from './i18n';
@@ -31,11 +32,27 @@ const CompilerError: React.FunctionComponent<CompilerErrorProps> = ({ error }) =
     }, [error]);
 
     const uuid = useFileStorageUuid(file ?? '');
+    const help = useMemo(() => explainError(error), [error]);
+    const where = help && describeLocation(help);
 
     return (
         <>
             <p>{i18n.translate('compilerError.message')}</p>
-            <pre className="pb-mpy-alerts-compile-error">{error.join('\n')}</pre>
+            {help && (
+                <div className="pb-mpy-alerts-compile-error-help">
+                    <p>
+                        <strong>
+                            {where && `${where}：`}
+                            {help.title}
+                        </strong>
+                    </p>
+                    <p>💡 {help.hint}</p>
+                </div>
+            )}
+            <details>
+                <summary>原始錯誤訊息（英文）</summary>
+                <pre className="pb-mpy-alerts-compile-error">{error.join('\n')}</pre>
+            </details>
             {file && uuid && (
                 <Button
                     icon={<Code />}

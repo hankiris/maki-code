@@ -1,0 +1,33 @@
+{
+    "header": {
+        "toolbar": {
+            "title": "檔案操作",
+            "exportAll": "備份所有檔案",
+            "import": "匯入檔案",
+            "addNew": "建立新檔案"
+        }
+    },
+    "tree": {
+        "label": "檔案",
+        "liveDescriptor": {
+            "intro": {
+                "accessibilityGuide": "{treeLabel} 檔案清單的操作說明。",
+                "navigation": "用方向鍵瀏覽檔案清單，直接輸入檔名可以搜尋。其他快捷鍵：",
+                "keybindings": {
+                    "primaryAction": "{key}：在編輯器中開啟檔案",
+                    "rename": "{key}：重新命名選取的檔案",
+                    "duplicate": "{key}：複製選取的檔案",
+                    "export": "{key}：匯出選取的檔案",
+                    "delete": "{key}：刪除選取的檔案"
+                }
+            },
+            "searching": "搜尋中。"
+        }
+    },
+    "treeItem": {
+        "renameTooltip": "重新命名 {fileName}",
+        "duplicateTooltip": "複製 {fileName}",
+        "exportTooltip": "匯出 {fileName}",
+        "deleteTooltip": "刪除 {fileName}"
+    }
+}

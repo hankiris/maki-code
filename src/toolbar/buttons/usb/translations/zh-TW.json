@@ -1,0 +1,8 @@
+{
+    "label": "USB",
+    "tooltip": {
+        "connect": "用 USB 連線",
+        "disconnect": "中斷 USB 連線",
+        "bluetoothConnected": "目前用藍牙連線，請先中斷藍牙才能用 USB"
+    }
+}

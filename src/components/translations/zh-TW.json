@@ -1,0 +1,12 @@
+{
+    "helpButton": {
+        "label": "說明",
+        "description": "點一下查看「{helpForLabel}」選項的說明。"
+    },
+    "helpDialog": {
+        "title": "說明",
+        "closeButton": {
+            "label": "關閉"
+        }
+    }
+}

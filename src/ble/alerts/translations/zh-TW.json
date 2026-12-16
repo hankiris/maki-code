@@ -1,0 +1,41 @@
+{
+    "noWebBluetooth": {
+        "message": "這個瀏覽器不支援網頁藍牙，或沒有開啟這個功能。",
+        "suggestion": "請改用 Google Chrome 或 Microsoft Edge。",
+        "linux": "Linux 上的網頁藍牙還在實驗階段，需要手動開啟。請複製下方連結，貼到網址列。",
+        "action": "更多資訊"
+    },
+    "bluetoothNotAvailable": {
+        "message": "找不到藍牙裝置，或瀏覽器沒有取得使用藍牙的權限。",
+        "suggestion": "請開啟電腦的藍牙，確認瀏覽器有使用藍牙的權限，然後重新開啟瀏覽器。",
+        "browserSupport": "Brave、Opera 等瀏覽器不支援網頁藍牙。請使用 Chrome、Edge，iPad 請使用 WebBLE。"
+    },
+    "noGatt": {
+        "message": "瀏覽器沒有允許使用藍牙。"
+    },
+    "missingService": {
+        "message": "已連上主機，但無法取得 {serviceName} 服務。",
+        "suggestion1": "請確認主機已安裝最新版的韌體。",
+        "suggestion2": "如果問題還在，請到電腦的藍牙設定中移除「{hubName}」這個裝置，再重新連線。"
+    },
+    "noHub": {
+        "message": "找不到主機。",
+        "suggestion": "主機已經安裝 Pybricks 韌體了嗎？",
+        "flashFirmwareButton": "安裝 Pybricks 韌體",
+        "troubleshootButton": "解決連線問題"
+    },
+    "oldFirmware": {
+        "message": "這台主機有新版韌體可以安裝，更新後才能使用所有新功能。",
+        "flashFirmware": {
+            "label": "更新 Pybricks 韌體"
+        }
+    },
+    "newPybricksProfile": {
+        "message": "這台主機的韌體比編輯器新，有些功能可能無法正常運作。",
+        "versions": "主機是 {hubVersion}，{app} 支援的是 {appVersion}。",
+        "suggestion": "請把主機韌體降版，或更新 {app}，以免發生問題。"
+    },
+    "disconnected": {
+        "message": "主機已經斷線，請重新連線後再試一次。"
+    }
+}

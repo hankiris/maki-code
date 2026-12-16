@@ -1,0 +1,11 @@
+{
+    "fileInUse": {
+        "message": "無法開啟「{fileName}」，它已經在另一個視窗中開啟了。"
+    },
+    "noFilesToBackup": {
+        "message": "目前沒有檔案可以備份。請先點 {icon} 圖示建立新檔案。"
+    },
+    "noPyFiles": {
+        "message": "{zip} 壓縮檔裡沒有 {py} 檔案。"
+    }
+}

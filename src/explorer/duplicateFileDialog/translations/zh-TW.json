@@ -1,0 +1,6 @@
+{
+    "title": "複製「{fileName}」",
+    "action": {
+        "accept": "複製"
+    }
+}

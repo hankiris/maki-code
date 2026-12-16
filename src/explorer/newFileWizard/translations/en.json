@@ -12,5 +12,10 @@
     },
     "action": {
         "create": "Create"
+    },
+    "kind": {
+        "label": "Program type",
+        "blocks": "Blocks",
+        "python": "Python"
     }
 }

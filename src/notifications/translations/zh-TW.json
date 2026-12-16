@@ -1,0 +1,47 @@
+{
+    "app": {
+        "noUpdateFound": "{appName} 已經是最新版本。"
+    },
+    "ble": {
+        "gattServiceNotFound": "已連上主機，但無法取得 {serviceName} 服務。\n請確認主機已安裝最新版的韌體。\n如果問題還在，請到電腦的藍牙設定中移除「{hubName}」這個裝置，再重新連線。",
+        "unexpectedError": "連線時發生沒有預期到的錯誤：{errorMessage}"
+    },
+    "editor": {
+        "failedToOpenFile": "無法開啟檔案。",
+        "failedToSaveFile": "無法儲存程式。"
+    },
+    "explorer": {
+        "failedToImportFiles": "無法匯入檔案。",
+        "failedToCreate": "無法建立檔案。",
+        "failedToDuplicate": "無法複製檔案。",
+        "failedToExport": "無法匯出檔案。",
+        "failedToDelete": "無法刪除檔案。",
+        "failedToArchive": "無法打包檔案。"
+    },
+    "fileStorage": {
+        "failedToInitialize": "檔案儲存空間無法啟動，修改的內容不會自動儲存。"
+    },
+    "flashFirmware": {
+        "timedOut": "主機太久沒有回應。請重新啟動主機後再試一次。",
+        "bleError": "藍牙發生問題。",
+        "disconnected": "安裝還沒完成主機就斷線了。請重新啟動主機後再試一次。",
+        "hubError": "主機回報發生錯誤。",
+        "unsupportedDevice": "不支援連上的這台主機。",
+        "deviceMismatch": "這個韌體是給另一種主機用的，和連上的主機不符。",
+        "failToFetch": "無法從伺服器下載韌體：{status}",
+        "badZipFile": "firmware.zip 檔案缺少必要的檔案或已損壞。",
+        "badMetadata": "firmware.metadata.json 檔案有缺漏或錯誤，請修正後再試一次。",
+        "compileError": "附帶的 main.py 無法編譯，請修正後再試一次。",
+        "sizeTooBig": "韌體加上 main.py 太大，主機的記憶體放不下。",
+        "unexpectedError": "安裝韌體時發生沒有預期到的錯誤：{errorMessage}"
+    },
+    "mpy": {
+        "error": "{errorMessage}"
+    },
+    "serviceWorker": {
+        "update": {
+            "message": "{appName} 有新版本。點 {action} 開始使用新版本。",
+            "action": "重新啟動"
+        }
+    }
+}

@@ -7,6 +7,8 @@ import {
     ControlGroup,
     Dialog,
     FormGroup,
+    Radio,
+    RadioGroup,
     Switch,
     Text,
 } from '@blueprintjs/core';
@@ -32,6 +34,10 @@ const NewFileWizard: React.FunctionComponent = () => {
     const i18n = useI18n();
     const dispatch = useDispatch();
 
+    const [useBlocks, setUseBlocks] = useLocalStorage(
+        'explorer.newFileWizard.useBlocks',
+        true,
+    );
     const [useTemplate, setUseTemplate] = useLocalStorage(
         'explorer.newFileWizard.useTemplate',
         true,
@@ -56,10 +62,11 @@ const NewFileWizard: React.FunctionComponent = () => {
                     fileName,
                     pythonFileExtension,
                     useTemplate ? hubType : undefined,
+                    useBlocks,
                 ),
             );
         },
-        [dispatch, fileName, hubType, useTemplate],
+        [dispatch, fileName, hubType, useTemplate, useBlocks],
     );
 
     const handleClose = useCallback(() => {
@@ -86,7 +93,29 @@ const NewFileWizard: React.FunctionComponent = () => {
                         inputRef={fileNameInputRef}
                         onChange={setFileName}
                     />
-                    <FormGroup label={i18n.translate('template.label')}>
+                    <FormGroup label={i18n.translate('kind.label')}>
+                        <RadioGroup
+                            selectedValue={useBlocks ? 'blocks' : 'python'}
+                            onChange={(e) =>
+                                setUseBlocks(
+                                    (e.target as HTMLInputElement).value === 'blocks',
+                                )
+                            }
+                        >
+                            <Radio
+                                value="blocks"
+                                label={i18n.translate('kind.blocks')}
+                            />
+                            <Radio
+                                value="python"
+                                label={i18n.translate('kind.python')}
+                            />
+                        </RadioGroup>
+                    </FormGroup>
+                    <FormGroup
+                        label={i18n.translate('template.label')}
+                        className={useBlocks ? 'pb-hidden' : undefined}
+                    >
                         <ControlGroup vertical>
                             <Switch
                                 checked={useTemplate}

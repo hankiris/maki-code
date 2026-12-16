@@ -1,0 +1,27 @@
+{
+    "title": "贊助 {pybricks}",
+    "whoAreWe": {
+        "heading": "我們是誰？",
+        "team": {
+            "about": "Pybricks 由一個小小的{team}經營，並有來自世界各地的開源程式愛好者一起支持。",
+            "team": "團隊"
+        },
+        "mission": "我們的目標是讓機器人變得好玩又容易上手，教一百萬人學會寫程式。你也可以幫忙！"
+    },
+    "whyDonate": {
+        "heading": "為什麼要捐款？",
+        "body": "捐款可以幫助我們："
+    },
+    "donateReason": {
+        "keepPybricksFree": "讓 Pybricks 對每個人都免費。",
+        "supportNewHubs": "支援新的主機、馬達和感測器。",
+        "writeDocs": "撰寫說明文件和教學。",
+        "exploreFeatures": "開發多工、積木程式等大型新功能。",
+        "supportOthers": "支持 Pybricks 所使用的專案，例如 MicroPython。"
+    },
+    "donateOptions": {
+        "heading": "如何捐款",
+        "options": "可以用下方連結單次或每月捐款。",
+        "thanks": "非常感謝你的支持！"
+    }
+}

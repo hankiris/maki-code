@@ -1,0 +1,156 @@
+// SPDX-License-Identifier: MIT
+// Copyright (c) 2026 Maki 程式工坊
+
+.pb-blocks-pane {
+    display: none;
+    position: relative;
+}
+
+.pb-blocks-workspace {
+    position: absolute;
+    inset: 0;
+}
+
+.pb-editor-tabpanel.pb-blocks-mode:not(.pb-empty) {
+    display: flex;
+    flex-direction: row;
+
+    & > .pb-blocks-pane {
+        display: block;
+        flex: 1 1 62%;
+        min-width: 0;
+        height: 100%;
+    }
+
+    & > .pb-editor-monaco {
+        flex: 0 0 34%;
+        min-width: 0;
+        border-left: 1px solid #e3e5ea;
+    }
+
+    &.pb-python-hidden > .pb-editor-monaco {
+        display: none;
+    }
+}
+
+// 右上角「</> Python」切換按鈕
+.pb-blocks-python-toggle {
+    position: absolute;
+    top: 10px;
+    right: 14px;
+    z-index: 30;
+    border: 1px solid #d4d7de;
+    border-radius: 999px;
+    background: #fff;
+    color: #575e75;
+    font:
+        bold 13px 'Noto Sans TC',
+        'Microsoft JhengHei',
+        sans-serif;
+    padding: 6px 14px;
+    cursor: pointer;
+    box-shadow: 0 1px 3px rgba(0, 0, 0, 0.12);
+
+    &:hover {
+        border-color: #0090f5;
+        color: #0090f5;
+    }
+
+    &.pb-active {
+        background: #575e75;
+        border-color: #575e75;
+        color: #fff;
+    }
+}
+
+// ===== 仿 SPIKE／Scratch 的分類選單 =====
+.pb-blocks-pane {
+    .blocklyToolboxDiv {
+        width: 72px;
+        padding: 6px 0 0;
+        border-right: 1px solid #e3e5ea;
+        overflow-y: auto;
+    }
+
+    .blocklyToolboxCategory {
+        margin: 0;
+    }
+
+    .blocklyTreeRow {
+        height: auto !important;
+        line-height: normal !important;
+        padding: 5px 2px 4px !important;
+        margin: 0 !important;
+        border: none !important;
+        border-radius: 0;
+        background: transparent !important;
+        cursor: pointer;
+
+        &:hover {
+            background: rgba(0, 0, 0, 0.04) !important;
+        }
+    }
+
+    .blocklyTreeRowContentContainer {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+    }
+
+    .maki-cat-dot {
+        width: 20px;
+        height: 20px;
+        border-radius: 50%;
+        background: var(--maki-cat-colour);
+        border: 1px solid rgba(0, 0, 0, 0.15);
+        box-sizing: border-box;
+        transition: transform 0.1s;
+    }
+
+    .blocklyTreeLabel {
+        margin-top: 3px;
+        font:
+            12px 'Noto Sans TC',
+            'Microsoft JhengHei',
+            'PingFang TC',
+            sans-serif !important;
+        color: #575e75;
+        white-space: nowrap;
+    }
+
+    .maki-cat-selected {
+        background: rgba(0, 0, 0, 0.06) !important;
+
+        .maki-cat-dot {
+            transform: scale(1.15);
+            box-shadow:
+                0 0 0 2px #fff,
+                0 0 0 4px var(--maki-cat-colour);
+        }
+
+        .blocklyTreeLabel {
+            color: var(--maki-cat-colour);
+            font-weight: bold;
+        }
+    }
+}
+
+.bp5-dark .pb-blocks-pane {
+    .blocklyToolboxDiv {
+        border-right-color: #3a3b42;
+    }
+
+    .blocklyTreeLabel {
+        color: #e6e6e6;
+    }
+
+    .maki-cat-selected .maki-cat-dot {
+        box-shadow:
+            0 0 0 2px #2a2b31,
+            0 0 0 4px var(--maki-cat-colour);
+    }
+}
+
+.pb-hidden {
+    display: none !important;
+}

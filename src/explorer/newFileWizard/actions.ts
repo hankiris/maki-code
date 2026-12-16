@@ -27,11 +27,13 @@ export const newFileWizardDidAccept = createAction(
         fileName: string,
         fileExtension: SupportedFileExtension,
         hubType: Hub | undefined,
+        useBlocks = false,
     ) => ({
         type: 'explorer.newFileWizard.action.didAccept',
         fileName,
         fileExtension,
         hubType,
+        useBlocks,
     }),
 );
 

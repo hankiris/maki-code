@@ -72,14 +72,15 @@ registerRoute(
             return false;
         }
 
-        if (!url.pathname.startsWith(`/${docsPathPrefix}`)) {
+        // 支援放在子路徑（例如 GitHub Pages 的 /maki-code/）
+        if (!url.pathname.startsWith(`${process.env.PUBLIC_URL}/${docsPathPrefix}`)) {
             return false;
         }
 
         // Return true to signal that we want to use the handler.
         return true;
     },
-    createHandlerBoundToURL(`${process.env.PUBLIC_URL}${docsDefaultPage}`),
+    createHandlerBoundToURL(`${process.env.PUBLIC_URL}/${docsDefaultPage}`),
 );
 
 // An example runtime caching route for requests that aren't handled by the

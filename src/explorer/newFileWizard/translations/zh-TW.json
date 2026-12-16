@@ -1,0 +1,21 @@
+{
+    "title": "建立新檔案",
+    "template": {
+        "label": "範本"
+    },
+    "useTemplate": {
+        "label": "使用範本",
+        "description": {
+            "checked": "依選擇的主機建立含基本程式的新檔案。",
+            "unchecked": "建立一個空白的新檔案。"
+        }
+    },
+    "action": {
+        "create": "建立"
+    },
+    "kind": {
+        "label": "程式類型",
+        "blocks": "積木（拖拉積木寫程式）",
+        "python": "Python（打字寫程式）"
+    }
+}

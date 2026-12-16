@@ -1,0 +1,38 @@
+{
+    "dfuError": {
+        "message": "安裝韌體時 USB 發生錯誤。",
+        "suggestion": "請確認 USB 線沒有損壞，而且主機和電腦兩端都有插緊。",
+        "tryAgainButton": "再試一次"
+    },
+    "noWebUsb": {
+        "message": "這個瀏覽器不支援 WebUSB，或沒有開啟這個功能。",
+        "suggestion": "請改用 Google Chrome 或 Microsoft Edge。"
+    },
+    "noWebHid": {
+        "message": "這個瀏覽器不支援 WebHID，或沒有開啟這個功能。",
+        "suggestion": "請改用 Google Chrome 或 Microsoft Edge。"
+    },
+    "noDfuHub": {
+        "message": "找不到你的主機嗎？",
+        "suggestion1": {
+            "windows": "你可能需要先手動安裝 USB 驅動程式，才能連上主機。",
+            "linux": "你可能需要先設定 udev 規則，才能連上主機。"
+        },
+        "troubleshootButton": "疑難排解",
+        "installUsbDriverButton": "安裝 USB 驅動程式",
+        "configureUdevRulesButton": "設定 udev 規則"
+    },
+    "unsupportedDfuHub": {
+        "message": "這台主機的內部電路不同，需要不同的韌體，Pybricks 目前還不支援。"
+    },
+    "noDfuInterface": {
+        "message": "這個情況很少見：USB 裝置裡沒有預期中的介面。"
+    },
+    "flashProgress": {
+        "erasing": "正在清除舊韌體：{percent}",
+        "flashing": "正在安裝新韌體：{percent}"
+    },
+    "releaseButton": {
+        "message": "現在可以放開主機上的電源按鈕了。"
+    }
+}

@@ -1,0 +1,16 @@
+{
+    "title": "開放原始碼軟體授權",
+    "description": "{name} 使用了開放原始碼軟體。使用 {name} 即表示你同意其中所有軟體的授權條款。",
+    "packageList": {
+        "label": "套件"
+    },
+    "packageLabel": "套件：",
+    "authorLabel": "作者：",
+    "licenseLabel": "授權：",
+    "error": {
+        "fetchFailed": "無法載入授權資料。"
+    },
+    "help": {
+        "selectPackage": "選擇一個套件來查看它的授權。"
+    }
+}

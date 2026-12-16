@@ -1,0 +1,32 @@
+{
+    "title": "還原 {lego} 官方韌體",
+    "backButton": {
+        "label": "上一步"
+    },
+    "nextButton": {
+        "label": "下一步"
+    },
+    "doneButton": {
+        "label": "完成"
+    },
+    "selectHubPanel": {
+        "title": "選擇主機",
+        "message": "選擇要還原 {lego} 官方韌體的主機，再點 {next}。"
+    },
+    "restoreFirmwarePanel": {
+        "title": "還原韌體",
+        "instruction2": {
+            "ble": {
+                "message": "進度條跑完後，主機會重新開機並自動連線，官方韌體就還原完成了。"
+            },
+            "updateApp": "還原完成後，請用 {app} App 更新到最新的官方韌體。",
+            "updateAppVersion": "可以用第 2 版（舊版）或第 3 版。"
+        },
+        "flashButton": "還原",
+        "ev3FirmwareType": {
+            "home": "家用版（v1.09H）",
+            "education": "教育版（v1.09E）",
+            "makecode": "Microsoft MakeCode（v1.10E）"
+        }
+    }
+}

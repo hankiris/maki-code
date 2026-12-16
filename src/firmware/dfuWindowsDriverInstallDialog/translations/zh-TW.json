@@ -1,0 +1,61 @@
+{
+    "title": "Windows DFU USB 驅動程式安裝步驟",
+    "backButton": {
+        "label": "上一步"
+    },
+    "nextButton": {
+        "label": "下一步"
+    },
+    "doneButton": {
+        "label": "完成"
+    },
+    "step": {
+        "1": {
+            "message": "在 Windows 的{startMenu}按右鍵，再點{deviceManager}。",
+            "startMenu": "「開始」功能表",
+            "deviceManager": "「裝置管理員」"
+        },
+        "2": {
+            "message": "在{otherDevices}底下找到 {dfuUsbHubName}。",
+            "otherDevices": "「其他裝置」",
+            "properties": "「內容」",
+            "listedWithWarning": "如果它旁邊有警告符號，請按右鍵並選{properties}。",
+            "listedWithoutWarning": "如果它出現在其他地方而且沒有警告符號，代表驅動程式已經裝好了，可以關閉這個視窗。",
+            "notListed": "如果完全找不到它，請確認主機已經進入 DFU 更新模式再試一次。關閉這個視窗可以回去看影片說明。"
+        },
+        "3": {
+            "message": "在{properties}視窗中，點{updateDriver}按鈕。",
+            "properties": "「{dfuUsbHubName} 內容」",
+            "updateDriver": "「更新驅動程式...」"
+        },
+        "4": {
+            "message": "在{updateDrivers}視窗中，點{browse}。",
+            "updateDrivers": "「更新驅動程式」",
+            "browse": "「瀏覽電腦上的驅動程式」"
+        },
+        "5": {
+            "message": "接著點{letMePick}。",
+            "letMePick": "「讓我從電腦上可用的驅動程式清單中挑選」"
+        },
+        "6": {
+            "message": "在裝置類型清單中選{usbDevices}，再點{next}。",
+            "usbDevices": "「萬用序列匯流排裝置」",
+            "next": "「下一步」"
+        },
+        "7": {
+            "message": "在{manufacturer}清單中選 {winUsbDevice}，在{model}清單中也選 {winUsbDevice}，再點{next}。",
+            "manufacturer": "「製造商」",
+            "winUsbDevice": "WinUsb Device",
+            "model": "「型號」",
+            "next": "「下一步」"
+        },
+        "8": {
+            "message": "畫面會警告不建議安裝這個驅動程式，請點{yes}繼續。這個驅動程式是相容的。",
+            "yes": "「是」"
+        },
+        "9": {
+            "message": "驅動程式安裝完成，請點{close}。",
+            "close": "「關閉」"
+        }
+    }
+}

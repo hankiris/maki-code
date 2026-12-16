@@ -1,0 +1,6 @@
+{
+    "message": "發生了沒有預期到的錯誤。請點下方的 {copyErrorMessage} 按鈕複製技術細節，再告訴老師或回報問題，並附上你用的作業系統、瀏覽器，以及發生錯誤前做了哪些操作。",
+    "technicalInfo": "展開查看詳細技術資訊",
+    "copyErrorMessage": "複製錯誤訊息",
+    "reportBug": "回報問題"
+}

@@ -2,6 +2,7 @@
 // Copyright (c) 2020-2023 The Pybricks Authors
 
 import './index.scss';
+import './maki-theme.scss';
 import { HotkeysProvider, OverlayToaster } from '@blueprintjs/core';
 import { configureStore } from '@reduxjs/toolkit';
 import { I18nContext } from '@shopify/react-i18n';

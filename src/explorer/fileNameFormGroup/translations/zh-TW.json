@@ -1,0 +1,13 @@
+{
+    "label": "檔案名稱",
+    "helpText": {
+        "isOk": "可以！",
+        "isEmpty": "檔案名稱不能空白。",
+        "hasSpaces": "檔案名稱不能有空格。",
+        "hasFileExtension": "副檔名會自動加上，不用自己打。",
+        "hasInvalidFirstCharacter": "檔案名稱的第一個字必須是英文字母（{letters}）或底線（{underscore}）。",
+        "hasInvalidCharacters": "檔案名稱只能用英文字母（{letters}）、數字（{numbers}）和底線（{underscore}）。",
+        "alreadyExists": "已經有同名的檔案了，請換一個名稱。",
+        "fixIt": "幫我修正。"
+    }
+}

@@ -1,0 +1,190 @@
+// SPDX-License-Identifier: MIT
+// Copyright (c) 2026 Maki 程式工坊
+//
+// 整體外觀：仿 SPIKE 的明亮、圓潤風格（自行設計，未使用 LEGO 的圖示或標誌）。
+
+$maki-font:
+    'Noto Sans TC',
+    'Microsoft JhengHei',
+    'PingFang TC',
+    -apple-system,
+    'Segoe UI',
+    sans-serif;
+$maki-blue: #0090f5;
+$maki-green: #00b140;
+$maki-red: #f2453d;
+$maki-border: #e3e5ea;
+$maki-text: #575e75;
+
+body {
+    font-family: $maki-font;
+}
+
+// ===== 上方工具列 =====
+.pb-toolbar {
+    background: #fff;
+    border-bottom: 1px solid $maki-border;
+    align-items: center;
+    padding: 8px 16px !important;
+
+    .bp5-dark & {
+        background: #2a2b31;
+        border-bottom-color: #3a3b42;
+    }
+
+    .pb-toolbar-group {
+        gap: 10px;
+        align-items: center;
+    }
+
+    .pb-toolbar-action-button {
+        border-radius: 50% !important;
+        width: 48px;
+        height: 48px;
+        min-width: 48px;
+        min-height: 48px;
+        padding: 0 !important;
+        background: $maki-blue !important;
+        border: none !important;
+        transition:
+            transform 0.08s,
+            filter 0.1s;
+
+        img {
+            width: 24px !important;
+            height: 24px !important;
+        }
+
+        &:hover:not(.bp5-disabled) {
+            filter: brightness(1.08);
+            transform: scale(1.05);
+        }
+
+        &:active:not(.bp5-disabled) {
+            transform: scale(0.95);
+        }
+
+        &.bp5-disabled {
+            opacity: 0.35;
+        }
+    }
+
+    // 執行：大的綠色圓形按鈕
+    #pb-toolbar-run-button {
+        background: $maki-green !important;
+        width: 56px;
+        height: 56px;
+        min-width: 56px;
+
+        img {
+            width: 28px !important;
+            height: 28px !important;
+            margin-left: 3px; // 三角形視覺置中
+        }
+    }
+
+    // 停止：紅色；互動模式：灰色
+    .pb-toolbar-group:has(#pb-toolbar-run-button)
+        > .pb-toolbar-action-button:nth-child(2) {
+        background: $maki-red !important;
+    }
+
+    .pb-toolbar-group:has(#pb-toolbar-run-button)
+        > .pb-toolbar-action-button:nth-child(3) {
+        background: #8a8fa3 !important;
+        width: 40px;
+        height: 40px;
+        min-width: 40px;
+        min-height: 40px;
+
+        img {
+            width: 20px !important;
+            height: 20px !important;
+        }
+    }
+
+    #pb-toolbar-sponsor-button {
+        background: #ff6680 !important;
+        width: 36px;
+        height: 36px;
+        min-width: 36px;
+        min-height: 36px;
+
+        img {
+            width: 18px !important;
+            height: 18px !important;
+        }
+    }
+}
+
+// ===== 左側功能選單與檔案總管 =====
+.pb-activities .bp5-tab-list {
+    background: #fff !important;
+    border-right: 1px solid $maki-border;
+
+    .bp5-dark & {
+        background: #2a2b31 !important;
+        border-right-color: #3a3b42;
+    }
+}
+
+.pb-activities-tabview {
+    background: #f7f8fa !important;
+    border-right: 1px solid $maki-border;
+
+    .bp5-dark & {
+        background: #24252b !important;
+        border-right-color: #3a3b42;
+    }
+}
+
+// ===== 檔案分頁 =====
+.pb-editor-tablist {
+    background: #fff !important;
+    border-bottom: 1px solid $maki-border;
+
+    .bp5-dark & {
+        background: #2a2b31 !important;
+        border-bottom-color: #3a3b42;
+    }
+
+    .bp5-tab {
+        border-radius: 10px 10px 0 0;
+        font-weight: bold;
+        color: $maki-text;
+    }
+
+    .bp5-tab[aria-selected='true'] {
+        color: $maki-blue;
+        background: #eef6ff;
+
+        .bp5-dark & {
+            background: #34363e;
+        }
+    }
+
+    .bp5-tab-indicator {
+        background-color: $maki-blue !important;
+        height: 3px !important;
+        border-radius: 3px 3px 0 0;
+    }
+}
+
+// ===== 下方狀態列：改成中性灰 =====
+.pb-status-bar {
+    background-color: #3b3d45 !important;
+}
+
+// ===== 對話框與按鈕圓一點 =====
+.bp5-dialog {
+    border-radius: 16px;
+    overflow: hidden;
+}
+
+.bp5-button {
+    border-radius: 8px;
+}
+
+.bp5-button.bp5-intent-primary:not(.pb-toolbar-action-button) {
+    background-color: $maki-blue;
+}

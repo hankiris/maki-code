@@ -1,0 +1,12 @@
+{
+    "landmark": {
+        "activities": "功能選單",
+        "editor": "編輯器",
+        "terminal": "輸出視窗",
+        "documentation": "說明文件"
+    },
+    "docs": {
+        "show": "顯示說明文件",
+        "hide": "隱藏說明文件"
+    }
+}

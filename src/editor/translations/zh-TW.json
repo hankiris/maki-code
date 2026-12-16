@@ -1,0 +1,19 @@
+{
+    "tablist": {
+        "label": "編輯器"
+    },
+    "welcome": "歡迎",
+    "placeholder": "在這裡寫你的程式……",
+    "check": "檢查語法",
+    "copy": "複製",
+    "paste": "貼上",
+    "selectAll": "全選",
+    "undo": "復原",
+    "redo": "重做",
+    "closeFile": {
+        "tooltip": "關閉 {fileName}"
+    },
+    "contextMenu": {
+        "label": "編輯器右鍵選單"
+    }
+}

@@ -1,0 +1,13 @@
+{
+    "title": "關於 {appName}",
+    "description": "以開放原始碼的 Pybricks Code 改作的中文教室版，給 {lego} SPIKE Prime 使用。感謝 Pybricks 團隊。",
+    "licenseButton": {
+        "label": "軟體授權"
+    },
+    "changelogButton": {
+        "label": "更新紀錄"
+    },
+    "websiteButton": {
+        "label": "Pybricks 官方網站"
+    }
+}

@@ -1,0 +1,6 @@
+{
+    "compilerError": {
+        "message": "程式有錯誤，無法編譯。",
+        "gotoErrorButton": "跳到錯誤的地方"
+    }
+}

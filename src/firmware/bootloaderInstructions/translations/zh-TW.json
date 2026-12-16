@@ -1,0 +1,53 @@
+{
+    "warning": {
+        "linux": {
+            "message": "如果你從沒在 Linux 上用 USB 連過 Pybricks，安裝韌體前需要先設定 udev 規則。{learnMore}",
+            "learnMore": "了解更多。"
+        },
+        "windows": {
+            "message": "這是第一次在這台電腦上使用 Pybricks 嗎？你可能需要先手動安裝這種主機的 USB 驅動程式。{instructions}",
+            "instructions": "點這裡看步驟。"
+        }
+    },
+    "button": {
+        "bluetooth": "藍牙按鈕",
+        "power": "按鈕",
+        "right": "右邊的按鈕"
+    },
+    "light": {
+        "bluetooth": "藍牙燈",
+        "status": "主機燈號"
+    },
+    "lightPattern": {
+        "bluetooth": "粉紅、綠、藍、熄滅輪流",
+        "status": "淡紫色"
+    },
+    "instructionGroup": {
+        "prepare": {
+            "title": "準備：",
+            "batteries": "確認主機的電池是新的或已經充飽電。",
+            "turnOff": "確認主機已經關機。",
+            "usb": "拔掉 USB 線。",
+            "app": "打開 {lego} Powered Up App，進入「Create」模式並開始新專案。"
+        },
+        "bootloaderMode": {
+            "title": "進入更新模式（請看影片）：",
+            "disconnectIo": "拔掉接在主機 A 埠上的裝置。",
+            "holdButton": "按住主機上的{button}不要放。",
+            "connectUsb": "接上 USB 線。",
+            "waitForLight": "等待{light}開始閃爍{lightPattern}。",
+            "waitAppConnect": "編輯器會自動連線，並開始還原韌體。",
+            "releaseButton": "放開{button}。",
+            "keepHolding": "接下來的步驟請繼續按住{button}，要放開時會告訴你。",
+            "pressPowerButtonEV3": "按中間的按鈕打開 EV3。",
+            "releaseButtonsEV3": "螢幕顯示「Updating...」時，放開兩個按鈕。"
+        },
+        "connect": {
+            "title": "安裝：",
+            "selectEV3FirmwareType": "在下方選擇要還原的韌體版本。",
+            "clickConnectAndFlash": "點下方的 {flashButton} 按鈕。",
+            "selectDevice": "在跳出的視窗中選擇 {deviceName}，再點 {connectButton}。",
+            "connectButton": "連線"
+        }
+    }
+}

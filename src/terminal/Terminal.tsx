@@ -16,6 +16,7 @@ import { useDispatch } from 'react-redux';
 import { useTernaryDarkMode } from 'usehooks-ts';
 import { Terminal as XTerm } from 'xterm';
 import { FitAddon } from 'xterm-addon-fit';
+import { TracebackWatcher } from '../errorHelp/tracebackWatcher';
 import { isMacOS } from '../utils/os';
 import { TerminalContext } from './TerminalContext';
 import { receiveData } from './actions';
@@ -180,11 +181,16 @@ const Terminal: React.FunctionComponent = () => {
 
     // wire shared context to terminal output
     useEffect(() => {
+        // 遇到 Python 錯誤時，自動在後面補上中文說明
+        const watcher = new TracebackWatcher((t) => xterm.write(t));
         const subscription = terminalStream.dataSource.observable.subscribe({
-            next: (d) => xterm.write(d),
+            next: (d) => watcher.feed(d),
         });
 
-        return () => subscription.unsubscribe();
+        return () => {
+            subscription.unsubscribe();
+            watcher.dispose();
+        };
     }, [terminalStream, xterm]);
 
     // wire terminal input to actions

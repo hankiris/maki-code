@@ -1,0 +1,25 @@
+{
+    "noWebUsb": {
+        "message": "這個瀏覽器不支援 WebUSB，或沒有開啟這個功能。",
+        "suggestion": "請改用 Google Chrome 或 Microsoft Edge。",
+        "action": "更多資訊"
+    },
+    "accessDenied": {
+        "message": "沒有權限使用這個 USB 裝置。",
+        "linuxSuggestion": "在 Linux 上，請確認已經安裝正確的 udev 規則。"
+    },
+    "alreadyInUse": {
+        "message": "這台主機正在被另一個程式使用。"
+    },
+    "oldFirmware": {
+        "message": "這台主機有新版韌體可以安裝，更新後才能使用所有新功能。",
+        "flashFirmware": {
+            "label": "更新 Pybricks 韌體"
+        }
+    },
+    "newPybricksProfile": {
+        "message": "這台主機的韌體比編輯器新，有些功能可能無法正常運作。",
+        "versions": "主機是 {hubVersion}，{app} 支援的是 {appVersion}。",
+        "suggestion": "請把主機韌體降版，或更新 {app}，以免發生問題。"
+    }
+}

@@ -1,0 +1,6 @@
+{
+    "userProgramSize": {
+        "message": "這個程式太大了。編譯後有 {actual} 位元組，但主機最多只能放 {max} 位元組。",
+        "suggestion": "試著刪掉沒用到的程式碼，或把變數名稱和文字改短一點。"
+    }
+}

@@ -1,0 +1,8 @@
+{
+    "title": "重新命名匯入的檔案",
+    "message": "匯入的檔案名稱「{fileName}」不能在 {appName} 中使用，請在下方修改名稱。",
+    "action": {
+        "skip": "略過這個檔案",
+        "rename": "重新命名"
+    }
+}

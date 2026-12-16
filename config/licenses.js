@@ -494,6 +494,8 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.`
 
 const licenseTextOverrides = {
+    // Blockly 的 npm 套件沒有附授權檔，使用 Apache-2.0 標準全文
+    blockly: require('fs').readFileSync(require('path').join(__dirname, 'blockly-LICENSE.txt'), 'utf8').replace(/Copyright \d{4}.*$/m, 'Copyright 2011 Google LLC'),
     '@shopify/dates': shopifyLicense,
     '@shopify/decorators': shopifyLicense,
     '@shopify/function-enhancers': shopifyLicense,

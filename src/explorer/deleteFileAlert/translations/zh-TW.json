@@ -1,0 +1,7 @@
+{
+    "message": "「{fileName}」將被永久刪除，刪除後無法復原。",
+    "action": {
+        "accept": "刪除",
+        "cancel": "保留"
+    }
+}

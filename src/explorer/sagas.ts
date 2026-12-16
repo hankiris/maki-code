@@ -14,6 +14,7 @@ import {
 } from 'typed-redux-saga/macro';
 import { alertsShowAlert } from '../alerts/actions';
 import { zipFileExtension, zipFileMimeType } from '../app/constants';
+import { newBlocksFileContent } from '../blocks/generator';
 import {
     editorActivateFile,
     editorCloseFile,
@@ -355,7 +356,9 @@ function* handleExplorerCreateNewFile(): Generator {
         yield* put(
             fileStorageWriteFile(
                 fileName,
-                getPybricksMicroPythonFileTemplate(didAccept.hubType) || '',
+                didAccept.useBlocks
+                    ? newBlocksFileContent()
+                    : getPybricksMicroPythonFileTemplate(didAccept.hubType) || '',
             ),
         );
 

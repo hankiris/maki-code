@@ -1,0 +1,72 @@
+{
+    "title": "安裝 Pybricks 韌體",
+    "selectHubPanel": {
+        "title": "選擇主機類型",
+        "message": "請選擇你的主機。",
+        "notOnListButton": {
+            "label": "其他主機呢？",
+            "info": {
+                "mindstorms": {
+                    "title": "{legoMindstormsRegisteredTrademark} 主機",
+                    "intro": "{appName} 目前不支援舊世代的 {legoMindstormsRegisteredTrademark}。",
+                    "help": {
+                        "message": "不過有你的幫忙就有機會！點右上角的 {sponsor} 按鈕，看看怎麼支持開發團隊。",
+                        "sponsor": "贊助"
+                    },
+                    "rcx": "RCX：用串流模式也許可以。",
+                    "nxt": "NXT：測試過，有機會可以用！"
+                },
+                "poweredUp": {
+                    "title": "其他主機",
+                    "intro": "目前沒有支援這些主機的計畫。",
+                    "wedo2": "WeDo 2.0 智慧主機。",
+                    "duploTrain": "Duplo 火車主機。",
+                    "mario": "瑪利歐／路易吉／碧姬公主。",
+                    "technicMove": "Technic Move 主機。"
+                }
+            }
+        },
+        "advanced": {
+            "label": "進階",
+            "customFirmwareDropzone": {
+                "label": "把自訂韌體 .zip 檔拖到這裡，或點一下選擇檔案。"
+            }
+        },
+        "customFirmware": {
+            "message": "已選擇自訂韌體。",
+            "hubType": "主機類型：{hubTypeName}",
+            "firmwareVersion": "韌體版本：{version}",
+            "clearButton": "清除"
+        }
+    },
+    "licensePanel": {
+        "title": "同意授權條款",
+        "licenseText": {
+            "error": "取得韌體檔案時發生問題。"
+        },
+        "acceptCheckbox": {
+            "label": "我已閱讀並同意授權條款。"
+        }
+    },
+    "optionsPanel": {
+        "title": "設定選項",
+        "hubName": {
+            "label": "主機名稱",
+            "labelInfo": "（可不填）",
+            "help": "幫主機取一個藍牙名稱。教室裡有很多台主機時，連線時就容易分辨。建議用英文或數字，例如 robot07。",
+            "error": "名稱太長了。"
+        }
+    },
+    "bootloaderPanel": {
+        "title": "安裝"
+    },
+    "backButton": {
+        "label": "上一步"
+    },
+    "nextButton": {
+        "label": "下一步"
+    },
+    "flashFirmwareButton": {
+        "label": "安裝"
+    }
+}

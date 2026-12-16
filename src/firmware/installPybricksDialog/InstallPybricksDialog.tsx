@@ -15,7 +15,6 @@ import {
     Intent,
     MultistepDialog,
     NonIdealState,
-    Popover,
     Pre,
     Spinner,
 } from '@blueprintjs/core';
@@ -98,6 +97,8 @@ function getHubTypeNameFromMetadata(metadata: FirmwareMetadata | undefined): str
     }
 }
 
+// 中文教室版只支援 SPIKE Prime，暫不顯示「其他主機」說明。
+// eslint-disable-next-line @typescript-eslint/no-unused-vars, no-unused-vars
 const UnsupportedHubs: React.FunctionComponent = () => {
     const i18n = useI18n();
 
@@ -287,19 +288,6 @@ const SelectHubPanel: React.FunctionComponent<SelectHubPanelProps> = ({
                 <>
                     <p>{i18n.translate('selectHubPanel.message')}</p>
                     <HubPicker />
-                    <Popover
-                        popoverClassName={Classes.POPOVER_CONTENT_SIZING}
-                        placement="right-end"
-                        content={<UnsupportedHubs />}
-                        renderTarget={({ isOpen: _isOpen, ref, ...targetProps }) => (
-                            <Button
-                                ref={ref as React.Ref<HTMLButtonElement>}
-                                {...targetProps}
-                            >
-                                {i18n.translate('selectHubPanel.notOnListButton.label')}
-                            </Button>
-                        )}
-                    />
                 </>
             )}
             <div className="pb-firmware-installPybricksDialog-selectHub-advanced">

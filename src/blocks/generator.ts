@@ -1,0 +1,359 @@
+// SPDX-License-Identifier: MIT
+// Copyright (c) 2026 Maki 程式工坊
+//
+// 把積木轉成 Pybricks Python，以及積木檔案的存取格式。
+
+import * as Blockly from 'blockly/core';
+import 'blockly/blocks';
+import * as zhHant from 'blockly/msg/zh-hant';
+import { Order, pythonGenerator } from 'blockly/python';
+import { registerBlocks } from './definitions';
+
+/** 積木資料存在 Python 檔最後一行的註解裡。 */
+export const BLOCKS_MARKER = '# MAKI-BLOCKS:';
+
+const HEADER_COMMENT = '# 這個程式是用 Maki 程式工坊的積木做的。要修改請回到積木畫面。';
+
+type DriveConfig = {
+    left: string;
+    right: string;
+    wheel: number;
+    axle: number;
+    gyro: boolean;
+};
+
+const DEFAULT_DRIVE: DriveConfig = {
+    left: 'A',
+    right: 'B',
+    wheel: 56,
+    axle: 112,
+    gyro: true,
+};
+
+/** 一次產生程式時要用到的裝置。 */
+class DeviceRegistry {
+    motors = new Map<string, boolean>(); // port -> 是否反轉
+    colorSensors = new Set<string>();
+    ultrasonic = new Set<string>();
+    force = new Set<string>();
+    drive: DriveConfig | undefined;
+    driveUsed = false;
+    timerUsed = false;
+
+    motor(port: string): string {
+        if (!this.motors.has(port)) {
+            this.motors.set(port, false);
+        }
+        return `motor_${port}`;
+    }
+
+    color(port: string): string {
+        this.colorSensors.add(port);
+        return `color_${port}`;
+    }
+
+    sonic(port: string): string {
+        this.ultrasonic.add(port);
+        return `sonic_${port}`;
+    }
+
+    forceSensor(port: string): string {
+        this.force.add(port);
+        return `force_${port}`;
+    }
+
+    robot(): string {
+        this.driveUsed = true;
+        if (!this.drive) {
+            this.setDrive(DEFAULT_DRIVE);
+        }
+        return 'robot';
+    }
+
+    timer(): string {
+        this.timerUsed = true;
+        return 'timer';
+    }
+
+    setDrive(cfg: DriveConfig): void {
+        this.drive = cfg;
+        this.driveUsed = true;
+        // 車子左輪通常要反轉，兩輪才會往同一個方向前進
+        this.motors.set(cfg.left, true);
+        this.motors.set(cfg.right, false);
+    }
+
+    /** 產生檔案開頭：import 與裝置設定。 */
+    header(): string {
+        const lines = [
+            HEADER_COMMENT,
+            'from pybricks.hubs import PrimeHub',
+            'from pybricks.pupdevices import Motor, ColorSensor, UltrasonicSensor, ForceSensor',
+            'from pybricks.parameters import Button, Color, Direction, Icon, Port, Stop',
+            'from pybricks.robotics import DriveBase',
+            'from pybricks.tools import wait, StopWatch',
+            '',
+            'hub = PrimeHub()',
+        ];
+        for (const port of [...this.motors.keys()].sort()) {
+            lines.push(
+                this.motors.get(port)
+                    ? `motor_${port} = Motor(Port.${port}, Direction.COUNTERCLOCKWISE)`
+                    : `motor_${port} = Motor(Port.${port})`,
+            );
+        }
+        for (const port of [...this.colorSensors].sort()) {
+            lines.push(`color_${port} = ColorSensor(Port.${port})`);
+        }
+        for (const port of [...this.ultrasonic].sort()) {
+            lines.push(`sonic_${port} = UltrasonicSensor(Port.${port})`);
+        }
+        for (const port of [...this.force].sort()) {
+            lines.push(`force_${port} = ForceSensor(Port.${port})`);
+        }
+        if (this.driveUsed && this.drive) {
+            const d = this.drive;
+            lines.push(
+                `robot = DriveBase(motor_${d.left}, motor_${d.right}, wheel_diameter=${d.wheel}, axle_track=${d.axle})`,
+            );
+            if (d.gyro) {
+                lines.push('robot.use_gyro(True)');
+            }
+        }
+        if (this.timerUsed) {
+            lines.push('timer = StopWatch()');
+        }
+        return lines.join('\n') + '\n';
+    }
+}
+
+let devices = new DeviceRegistry();
+
+type Gen = typeof pythonGenerator;
+type Fn = (block: Blockly.Block, g: Gen) => string | [string, Order];
+
+const port = (b: Blockly.Block, name = 'PORT') => b.getFieldValue(name) as string;
+const val = (b: Blockly.Block, g: Gen, name: string, fallback = '0') =>
+    g.valueToCode(b, name, Order.NONE) || fallback;
+const cond = (b: Blockly.Block, g: Gen, name: string) =>
+    g.valueToCode(b, name, Order.NONE) || 'False';
+
+const gens: Record<string, Fn> = {
+    maki_start: () => '',
+
+    maki_motor_run_angle: (b, g) =>
+        `${devices.motor(port(b))}.run_angle(${val(b, g, 'SPEED', '500')}, ${val(
+            b,
+            g,
+            'ANGLE',
+            '360',
+        )}, wait=${b.getFieldValue('WAIT')})\n`,
+    maki_motor_run_time: (b, g) =>
+        `${devices.motor(port(b))}.run_time(${val(b, g, 'SPEED', '500')}, ${val(
+            b,
+            g,
+            'TIME',
+            '1000',
+        )}, wait=${b.getFieldValue('WAIT')})\n`,
+    maki_motor_run: (b, g) =>
+        `${devices.motor(port(b))}.run(${val(b, g, 'SPEED', '500')})\n`,
+    maki_motor_stop: (b) => {
+        const m = devices.motor(port(b));
+        switch (b.getFieldValue('MODE')) {
+            case 'Stop.HOLD':
+                return `${m}.hold()\n`;
+            case 'Stop.COAST':
+                return `${m}.stop()\n`;
+            default:
+                return `${m}.brake()\n`;
+        }
+    },
+    maki_motor_reset: (b) => `${devices.motor(port(b))}.reset_angle(0)\n`,
+    maki_motor_angle: (b) => [`${devices.motor(port(b))}.angle()`, Order.FUNCTION_CALL],
+    maki_motor_speed: (b) => [`${devices.motor(port(b))}.speed()`, Order.FUNCTION_CALL],
+
+    // 設定積木在產生前就先讀取（見 generateProgram），這裡不用輸出程式
+    maki_drive_setup: () => '',
+    maki_drive_straight: (b, g) =>
+        `${devices.robot()}.straight(${val(b, g, 'DIST', '100')})\n`,
+    maki_drive_turn: (b, g) => `${devices.robot()}.turn(${val(b, g, 'ANGLE', '90')})\n`,
+    maki_drive_curve: (b, g) =>
+        `${devices.robot()}.arc(${val(b, g, 'RADIUS', '100')}, ${val(
+            b,
+            g,
+            'ANGLE',
+            '90',
+        )})\n`,
+    maki_drive_drive: (b, g) =>
+        `${devices.robot()}.drive(${val(b, g, 'SPEED', '100')}, ${val(
+            b,
+            g,
+            'TURN',
+            '0',
+        )})\n`,
+    maki_drive_stop: () => `${devices.robot()}.stop()\n`,
+    maki_drive_speed: (b, g) =>
+        `${devices.robot()}.settings(straight_speed=${val(
+            b,
+            g,
+            'STRAIGHT',
+            '200',
+        )}, turn_rate=${val(b, g, 'TURN', '150')})\n`,
+    maki_drive_reset: () => `${devices.robot()}.reset()\n`,
+    maki_drive_distance: () => [`${devices.robot()}.distance()`, Order.FUNCTION_CALL],
+    maki_drive_angle: () => [`${devices.robot()}.angle()`, Order.FUNCTION_CALL],
+
+    maki_color_is: (b) => [
+        `${devices.color(port(b))}.color() == ${b.getFieldValue('COLOR')}`,
+        Order.RELATIONAL,
+    ],
+    maki_color_reflection: (b) => [
+        `${devices.color(port(b))}.reflection()`,
+        Order.FUNCTION_CALL,
+    ],
+    maki_color_ambient: (b) => [
+        `${devices.color(port(b))}.ambient()`,
+        Order.FUNCTION_CALL,
+    ],
+    maki_distance: (b) => [`${devices.sonic(port(b))}.distance()`, Order.FUNCTION_CALL],
+    maki_force_pressed: (b) => [
+        `${devices.forceSensor(port(b))}.pressed()`,
+        Order.FUNCTION_CALL,
+    ],
+    maki_force_value: (b) => [
+        `${devices.forceSensor(port(b))}.force()`,
+        Order.FUNCTION_CALL,
+    ],
+    maki_hub_heading: () => ['hub.imu.heading()', Order.FUNCTION_CALL],
+    maki_hub_heading_reset: () => 'hub.imu.reset_heading(0)\n',
+    maki_hub_button: (b) => [
+        `${b.getFieldValue('BUTTON')} in hub.buttons.pressed()`,
+        Order.RELATIONAL,
+    ],
+    maki_timer: () => [`${devices.timer()}.time()`, Order.FUNCTION_CALL],
+    maki_timer_reset: () => `${devices.timer()}.reset()\n`,
+
+    maki_light_on: (b) => `hub.light.on(${b.getFieldValue('COLOR')})\n`,
+    maki_light_off: () => 'hub.light.off()\n',
+    maki_display_number: (b, g) => `hub.display.number(int(${val(b, g, 'VALUE')}))\n`,
+    maki_display_text: (b, g) =>
+        `hub.display.text(${g.quote_(b.getFieldValue('TEXT'))})\n`,
+    maki_display_icon: (b) => `hub.display.icon(${b.getFieldValue('ICON')})\n`,
+    maki_display_off: () => 'hub.display.off()\n',
+
+    maki_beep: (b, g) =>
+        `hub.speaker.beep(${val(b, g, 'FREQ', '500')}, ${val(b, g, 'TIME', '100')})\n`,
+    maki_volume: (b) => `hub.speaker.volume(${b.getFieldValue('VOLUME')})\n`,
+
+    maki_wait: (b, g) => `wait(${val(b, g, 'TIME', '1000')})\n`,
+    maki_wait_until: (b, g) =>
+        `while not (${cond(b, g, 'COND')}):\n${g.INDENT}wait(10)\n`,
+    maki_forever: (b, g) => {
+        const body = g.statementToCode(b, 'DO') || `${g.INDENT}pass\n`;
+        // 迴圈裡加一點等待，避免主機忙到不能處理藍牙
+        return `while True:\n${body}${g.INDENT}wait(1)\n`;
+    },
+};
+
+let ready = false;
+
+/** 註冊積木與產生器。 */
+export function setupBlocks(): void {
+    if (ready) {
+        return;
+    }
+    ready = true;
+    // 內建積木（如果、重複、數學）使用 Blockly 官方的繁體中文
+    Blockly.setLocale(zhHant as unknown as { [key: string]: string });
+    registerBlocks();
+    // 像 SPIKE／Scratch 一樣，「如果」屬於控制（橘色），不是運算（綠色）
+    const ifBlock = Blockly.Blocks['controls_if'];
+    const origInit = ifBlock.init;
+    ifBlock.init = function (this: Blockly.Block) {
+        origInit.call(this);
+        this.setStyle('loop_blocks');
+    };
+    pythonGenerator.INDENT = '    ';
+    for (const [type, fn] of Object.entries(gens)) {
+        pythonGenerator.forBlock[type] = fn as never;
+    }
+}
+
+/** 把整個工作區轉成可以在主機上執行的 Python。 */
+export function generateProgram(workspace: Blockly.Workspace): string {
+    setupBlocks();
+    devices = new DeviceRegistry();
+
+    // 先讀取車子設定，讓馬達方向正確
+    const setup = workspace
+        .getBlocksByType('maki_drive_setup', false)
+        .find((b) => b.isEnabled() && b.getRootBlock().type === 'maki_start');
+    if (setup) {
+        devices.setDrive({
+            left: setup.getFieldValue('LEFT'),
+            right: setup.getFieldValue('RIGHT'),
+            wheel: Number(setup.getFieldValue('WHEEL')),
+            axle: Number(setup.getFieldValue('AXLE')),
+            gyro: setup.getFieldValue('GYRO') === 'TRUE',
+        });
+    }
+
+    pythonGenerator.init(workspace);
+
+    // 只執行接在「當程式開始」下面的積木（像 Scratch 一樣，散落的積木不執行）
+    const starts = workspace
+        .getTopBlocks(true)
+        .filter((b) => b.type === 'maki_start' && b.isEnabled());
+    let body = '';
+    for (const start of starts) {
+        const next = start.getNextBlock();
+        if (next) {
+            const code = pythonGenerator.blockToCode(next);
+            body += Array.isArray(code) ? code[0] : code;
+        }
+    }
+
+    // finish() 會加上變數宣告和 import（例如 random）
+    const finished = pythonGenerator.finish(body);
+
+    const main = finished.replace(/\n{3,}/g, '\n\n').trim();
+    return main ? `${devices.header()}\n${main}\n` : devices.header();
+}
+
+/** 存成檔案：Python 程式 + 最後一行的積木資料。 */
+export function serializeBlocksFile(workspace: Blockly.Workspace): string {
+    const python = generateProgram(workspace);
+    const state = Blockly.serialization.workspaces.save(workspace);
+    return `${python}\n${BLOCKS_MARKER}${JSON.stringify(state)}\n`;
+}
+
+/** 這個檔案是積木檔嗎？ */
+export function isBlocksFile(text: string): boolean {
+    return text.includes(`\n${BLOCKS_MARKER}`) || text.startsWith(BLOCKS_MARKER);
+}
+
+/** 從檔案取出積木資料。 */
+export function parseBlocksState(text: string): object | undefined {
+    const idx = text.lastIndexOf(BLOCKS_MARKER);
+    if (idx < 0) {
+        return undefined;
+    }
+    const json = text.slice(idx + BLOCKS_MARKER.length).split('\n')[0];
+    try {
+        return JSON.parse(json);
+    } catch {
+        return undefined;
+    }
+}
+
+/** 新積木檔的初始內容：只有一個「當程式開始」。 */
+export function newBlocksFileContent(): string {
+    setupBlocks();
+    const ws = new Blockly.Workspace();
+    const start = ws.newBlock('maki_start');
+    // 放在積木選單右邊，打開選單時才不會被蓋住
+    start.moveBy(320, 40);
+    const text = serializeBlocksFile(ws);
+    ws.dispose();
+    return text;
+}

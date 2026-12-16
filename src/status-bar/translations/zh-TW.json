@@ -1,0 +1,22 @@
+{
+    "completionEngineStatus": {
+        "label": "自動完成功能狀態",
+        "message": {
+            "loading": "自動完成功能正在啟動，馬上就好。",
+            "ready": "自動完成功能已可使用。",
+            "failed": "自動完成功能停止運作了。",
+            "unknown": "自動完成功能還沒啟動。"
+        }
+    },
+    "hubInfo": {
+        "title": "已連線的主機",
+        "connectedTo": "主機名稱：",
+        "hubType": "主機類型：",
+        "firmware": "韌體版本："
+    },
+    "battery": {
+        "title": "電池",
+        "low": "電量不足，主機快要關機了。",
+        "ok": "電量正常。"
+    }
+}

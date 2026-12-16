@@ -1,0 +1,7 @@
+{
+    "label": "執行",
+    "tooltip": {
+        "action": "執行這個程式（{key}）",
+        "progress": "下載中… {percent}"
+    }
+}
