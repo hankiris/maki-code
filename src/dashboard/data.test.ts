@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: MIT
 // Copyright (c) 2026 PYB-TW
 
-import { dashboardStore, parseMonitorLine } from './data';
+import { batteryPercent, dashboardStore, parseMonitorLine } from './data';
 import { MonitorLineFilter } from './lineFilter';
 
 test('解析數值行', () => {
@@ -40,4 +40,11 @@ test('換了裝置就清掉舊的折線圖資料', () => {
     });
     expect(dashboardStore.history.get('A:motor')).toBeUndefined();
     expect(dashboardStore.history.get('A:color')).toEqual([50]);
+});
+
+test('電池電量百分比', () => {
+    expect(batteryPercent(8190)).toBe(100);
+    expect(batteryPercent(8400)).toBe(100);
+    expect(batteryPercent(6000)).toBe(0);
+    expect(batteryPercent(7095)).toBe(50);
 });

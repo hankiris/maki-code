@@ -95,6 +95,17 @@ export function primaryValue(v: PortValue): number {
     }
 }
 
+// 電量換算：Pybricks 韌體對 SPIKE 鋰電池的設定是 8190 mV 充飽、6000 mV 關機、6800 mV 以下警告
+const BATTERY_FULL_MV = 8190;
+const BATTERY_EMPTY_MV = 6000;
+export const BATTERY_LOW_MV = 6800;
+
+/** 用電壓估計剩餘電量（直線換算，只是大概的值）。 */
+export function batteryPercent(mv: number): number {
+    const pct = ((mv - BATTERY_EMPTY_MV) / (BATTERY_FULL_MV - BATTERY_EMPTY_MV)) * 100;
+    return Math.round(Math.max(0, Math.min(100, pct)));
+}
+
 const HISTORY = 80;
 
 type Listener = () => void;

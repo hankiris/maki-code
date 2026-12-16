@@ -23,16 +23,11 @@ type BlocksPaneProps = {
     editor: monaco.editor.IStandaloneCodeEditor | undefined;
     /** 切換積木模式時通知外層調整版面。 */
     onModeChange: (isBlocks: boolean) => void;
-    /** 右邊的 Python 是否顯示。 */
-    showPython: boolean;
-    onTogglePython: () => void;
 };
 
 const BlocksPane: React.FunctionComponent<BlocksPaneProps> = ({
     editor,
     onModeChange,
-    showPython,
-    onTogglePython,
 }) => {
     const divRef = useRef<HTMLDivElement>(null);
     const workspaceRef = useRef<Blockly.WorkspaceSvg>();
@@ -168,18 +163,6 @@ const BlocksPane: React.FunctionComponent<BlocksPaneProps> = ({
             onContextMenu={(e) => e.stopPropagation()}
         >
             <div className="pb-blocks-workspace" ref={divRef} />
-            <button
-                type="button"
-                className={
-                    showPython
-                        ? 'pb-blocks-python-toggle pb-active'
-                        : 'pb-blocks-python-toggle'
-                }
-                onClick={onTogglePython}
-                title={showPython ? '隱藏 Python 程式' : '顯示積木對應的 Python 程式'}
-            >
-                {'</>'} Python
-            </button>
         </div>
     );
 };

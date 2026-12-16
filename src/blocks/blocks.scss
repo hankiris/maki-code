@@ -11,55 +11,108 @@
     inset: 0;
 }
 
-.pb-editor-tabpanel.pb-blocks-mode:not(.pb-empty) {
+// ===== 編輯區版面：左邊積木（或 Python）、右側欄（Python 或即時數值）=====
+.pb-editor-side-dashboard,
+.pb-editor-side-switch {
+    display: none;
+}
+
+.pb-editor-tabpanel:not(.pb-empty) {
     display: flex;
     flex-direction: row;
-
-    & > .pb-blocks-pane {
-        display: block;
-        flex: 1 1 62%;
-        min-width: 0;
-        height: 100%;
-    }
+    position: relative;
 
     & > .pb-editor-monaco {
-        flex: 0 0 34%;
+        flex: 1 1 0;
         min-width: 0;
-        border-left: 1px solid #e3e5ea;
     }
 
-    &.pb-python-hidden > .pb-editor-monaco {
-        display: none;
+    & > .pb-editor-side-switch {
+        display: flex;
+    }
+
+    // 積木模式：積木在左，Python 預設在右
+    &.pb-blocks-mode {
+        & > .pb-blocks-pane {
+            display: block;
+            flex: 1 1 62%;
+            min-width: 0;
+            height: 100%;
+        }
+
+        & > .pb-editor-monaco {
+            flex: 0 0 34%;
+            border-left: 1px solid #e3e5ea;
+        }
+
+        &:not(.pb-side-python) > .pb-editor-monaco {
+            display: none;
+        }
+    }
+
+    // 右側欄顯示即時數值
+    &.pb-side-dashboard > .pb-editor-side-dashboard {
+        display: flex;
+        flex: 0 0 36%;
+        min-width: 300px;
+        border-left: 1px solid #e3e5ea;
+        overflow: hidden;
+
+        .bp5-dark & {
+            border-left-color: #3a3b42;
+        }
+
+        & > .pb-dash {
+            flex: 1 1 auto;
+        }
     }
 }
 
-// 右上角「</> Python」切換按鈕
-.pb-blocks-python-toggle {
+// 右上角切換按鈕：[</> Python] [即時數值]
+.pb-editor-side-switch {
     position: absolute;
     top: 10px;
     right: 14px;
     z-index: 30;
-    border: 1px solid #d4d7de;
+    gap: 0;
     border-radius: 999px;
     background: #fff;
-    color: #575e75;
-    font:
-        bold 13px 'Noto Sans TC',
-        'Microsoft JhengHei',
-        sans-serif;
-    padding: 6px 14px;
-    cursor: pointer;
+    border: 1px solid #d4d7de;
     box-shadow: 0 1px 3px rgba(0, 0, 0, 0.12);
+    overflow: hidden;
 
-    &:hover {
-        border-color: #0090f5;
-        color: #0090f5;
+    .bp5-dark & {
+        background: #2f3037;
+        border-color: #4a4b53;
     }
 
-    &.pb-active {
-        background: #575e75;
-        border-color: #575e75;
-        color: #fff;
+    button {
+        border: none;
+        background: transparent;
+        color: #575e75;
+        font:
+            bold 13px 'Noto Sans TC',
+            'Microsoft JhengHei',
+            sans-serif;
+        padding: 6px 14px;
+        cursor: pointer;
+
+        .bp5-dark & {
+            color: #d8d9de;
+        }
+
+        &:hover {
+            color: #0090f5;
+        }
+
+        &.pb-active {
+            background: #575e75;
+            color: #fff;
+        }
+
+        & + button {
+            border-left: 1px solid #d4d7de;
+        }
     }
 }
 

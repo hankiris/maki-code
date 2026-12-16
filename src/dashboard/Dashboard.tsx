@@ -9,7 +9,14 @@ import { useLocalStorage } from 'usehooks-ts';
 import { downloadAndRun, hubStopUserProgram } from '../hub/actions';
 import { HubRuntimeState } from '../hub/reducers';
 import { useSelector } from '../reducers';
-import { PORT_NAMES, PortName, PortValue, dashboardStore } from './data';
+import {
+    BATTERY_LOW_MV,
+    PORT_NAMES,
+    PortName,
+    PortValue,
+    batteryPercent,
+    dashboardStore,
+} from './data';
 import { monitorProgram } from './monitorProgram';
 import './dashboard.scss';
 
@@ -136,11 +143,7 @@ const PortCard: React.FunctionComponent<{
                 value.distance >= 2000 ? (
                     <Big value="--" label="距離（太遠看不到）" />
                 ) : (
-                    <Big
-                        value={(value.distance / 10).toFixed(1)}
-                        unit="公分"
-                        label="距離"
-                    />
+                    <Big value={`${value.distance}`} unit="mm" label="距離" />
                 );
             break;
         case 'force':
@@ -297,11 +300,7 @@ const Dashboard: React.FunctionComponent = () => {
                 >
                     <div className="pb-dash-card-head">
                         <span className="pb-dash-port pb-dash-port-hub">主機</span>
-                        <span className="pb-dash-kind">
-                            {snap.hub
-                                ? `電池 ${(snap.hub.voltage / 1000).toFixed(2)} V`
-                                : ''}
-                        </span>
+                        <span className="pb-dash-kind" />
                     </div>
                     {snap.hub ? (
                         <>
@@ -311,6 +310,22 @@ const Dashboard: React.FunctionComponent = () => {
                                     unit="°"
                                     label="陀螺儀"
                                 />
+                                <div
+                                    className={
+                                        snap.hub.voltage < BATTERY_LOW_MV
+                                            ? 'pb-dash-battery-low'
+                                            : undefined
+                                    }
+                                    title="電量是用電壓估計的大概值"
+                                >
+                                    <Big
+                                        value={`${batteryPercent(snap.hub.voltage)}`}
+                                        unit="%"
+                                        label={`電池 ${(
+                                            snap.hub.voltage / 1000
+                                        ).toFixed(2)} V`}
+                                    />
+                                </div>
                                 <Big
                                     value={`${snap.hub.pitch} / ${snap.hub.roll}`}
                                     unit="°"

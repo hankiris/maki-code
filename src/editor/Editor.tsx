@@ -26,6 +26,7 @@ import { useId } from 'react-aria';
 import { useDispatch } from 'react-redux';
 import { useEffectOnce, useLocalStorage, useTernaryDarkMode } from 'usehooks-ts';
 import BlocksPane from '../blocks/BlocksPane';
+import Dashboard from '../dashboard/Dashboard';
 import { UUID } from '../fileStorage';
 import { useFileStoragePath } from '../fileStorage/hooks';
 import { compile } from '../mpy/actions';
@@ -479,11 +480,19 @@ const Editor: React.FunctionComponent = () => {
     });
 
     const [isBlocks, setIsBlocks] = useState(false);
-    const [showPython, setShowPython] = useLocalStorage('blocks.showPython', true);
-    const handleTogglePython = useCallback(() => {
-        setShowPython((v) => !v);
-        setTimeout(() => editor?.layout(), 0);
-    }, [editor, setShowPython]);
+    // 右側欄：Python（只有積木檔才有）、即時數值，或收起來
+    const [sidePanel, setSidePanel] = useLocalStorage<'python' | 'dashboard' | 'none'>(
+        'editor.sidePanel',
+        'python',
+    );
+    const side = !isBlocks && sidePanel === 'python' ? 'none' : sidePanel;
+    const handleSide = useCallback(
+        (panel: 'python' | 'dashboard') => {
+            setSidePanel((v) => (v === panel ? 'none' : panel));
+            setTimeout(() => editor?.layout(), 0);
+        },
+        [editor, setSidePanel],
+    );
     const handleModeChange = useCallback(
         (blocks: boolean) => {
             setIsBlocks(blocks);
@@ -506,7 +515,7 @@ const Editor: React.FunctionComponent = () => {
                         'pb-editor-tabpanel',
                         isEmpty && 'pb-empty',
                         isBlocks && 'pb-blocks-mode',
-                        isBlocks && !showPython && 'pb-python-hidden',
+                        `pb-side-${side}`,
                     )}
                     role="tabpanel"
                     aria-label={isEmpty ? i18n.translate('welcome') : fileName}
@@ -517,13 +526,39 @@ const Editor: React.FunctionComponent = () => {
                     popoverProps={popoverProps}
                 >
                     <Welcome isVisible={isEmpty} />
-                    <BlocksPane
-                        editor={editor}
-                        onModeChange={handleModeChange}
-                        showPython={showPython}
-                        onTogglePython={handleTogglePython}
-                    />
+                    <BlocksPane editor={editor} onModeChange={handleModeChange} />
                     <div className="pb-editor-monaco" ref={editorRef} />
+                    <div className="pb-editor-side-dashboard">
+                        <Dashboard />
+                    </div>
+                    <div
+                        className="pb-editor-side-switch"
+                        role="tablist"
+                        aria-label="右側欄"
+                    >
+                        {isBlocks && (
+                            <button
+                                type="button"
+                                role="tab"
+                                aria-selected={side === 'python'}
+                                className={side === 'python' ? 'pb-active' : undefined}
+                                onClick={() => handleSide('python')}
+                                title="顯示或收起積木對應的 Python 程式"
+                            >
+                                {'</>'} Python
+                            </button>
+                        )}
+                        <button
+                            type="button"
+                            role="tab"
+                            aria-selected={side === 'dashboard'}
+                            className={side === 'dashboard' ? 'pb-active' : undefined}
+                            onClick={() => handleSide('dashboard')}
+                            title="顯示或收起各個埠的即時數值"
+                        >
+                            即時數值
+                        </button>
+                    </div>
                 </ContextMenu>
             </ResizeSensor>
         </div>
