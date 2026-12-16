@@ -143,6 +143,11 @@ class DeviceRegistry {
                 '    percent = max(-100, min(100, percent))',
                 '    return motor.control.limits()[0] * percent / 100',
                 '',
+                '',
+                'def motor_speed_pct(motor):',
+                '    # 把馬達現在的速度換成 -100～100%',
+                '    return round(motor.speed() * 100 / motor.control.limits()[0])',
+                '',
             );
         }
         return lines.join('\n') + '\n';
@@ -204,7 +209,10 @@ const gens: Record<string, Fn> = {
     },
     maki_motor_reset: (b) => `${devices.motor(port(b))}.reset_angle(0)\n`,
     maki_motor_angle: (b) => [`${devices.motor(port(b))}.angle()`, Order.FUNCTION_CALL],
-    maki_motor_speed: (b) => [`${devices.motor(port(b))}.speed()`, Order.FUNCTION_CALL],
+    maki_motor_speed: (b) => {
+        devices.motorPctUsed = true;
+        return [`motor_speed_pct(${devices.motor(port(b))})`, Order.FUNCTION_CALL];
+    },
 
     // 設定積木在產生前就先讀取（見 generateProgram），這裡不用輸出程式
     maki_drive_setup: () => '',

@@ -397,3 +397,33 @@ test('速度用百分比', () => {
         'robot.drive(ROBOT_MAX_SPEED * robot_pct(50), ROBOT_MAX_TURN * robot_pct(-20))',
     );
 });
+
+test('讀取馬達速度也是百分比', () => {
+    const code = generateProgram(
+        ws({
+            blocks: {
+                languageVersion: 0,
+                blocks: [
+                    {
+                        type: 'maki_start',
+                        next: {
+                            block: {
+                                type: 'text_print',
+                                inputs: {
+                                    TEXT: {
+                                        block: {
+                                            type: 'maki_motor_speed',
+                                            fields: { PORT: 'B' },
+                                        },
+                                    },
+                                },
+                            },
+                        },
+                    },
+                ],
+            },
+        }),
+    );
+    expect(code).toContain('def motor_speed_pct(motor):');
+    expect(code).toContain('print(motor_speed_pct(motor_B))');
+});

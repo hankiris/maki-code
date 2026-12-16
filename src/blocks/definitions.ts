@@ -160,11 +160,12 @@ const definitions = [
     },
     {
         type: 'maki_motor_speed',
-        message0: '馬達 %1 的速度',
+        message0: '馬達 %1 的速度（%%）',
         args0: [portField()],
         output: 'Number',
         colour: COLOR.motor,
-        tooltip: '馬達現在的速度（度／秒）。',
+        tooltip:
+            '馬達現在的速度，-100～100%。100% 是這顆馬達的最快速度，負數表示反轉。',
     },
 
     // ===== 移動（DriveBase）=====

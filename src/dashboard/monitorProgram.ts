@@ -42,7 +42,8 @@ def color_name(c):
 
 def read(kind, d):
     if kind == "m":
-        return "%d:%d" % (d.angle(), d.speed())
+        # 速度換成 -100～100%（100% 是這顆馬達的最快速度）
+        return "%d:%d" % (d.angle(), round(d.speed() * 100 / d.control.limits()[0]))
     if kind == "c":
         return "%d:%s" % (d.reflection(), color_name(d.color()))
     if kind == "u":

@@ -107,7 +107,7 @@ const PortCard: React.FunctionComponent<{
             body = (
                 <>
                     <Big value={`${value.angle}`} unit="°" label="角度" />
-                    <Big value={`${value.speed}`} unit="°/秒" label="速度" />
+                    <Big value={`${value.speed}`} unit="%" label="速度" />
                 </>
             );
             break;
