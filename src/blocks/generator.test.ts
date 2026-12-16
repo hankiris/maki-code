@@ -271,15 +271,54 @@ test('我的積木（函式）', () => {
 });
 
 test('中文名稱保持中文，而且不用主機上沒有的模組', () => {
-    const code = generateProgram(ws({
-        variables: [{ name: '圈數', id: 'v' }],
-        blocks: { languageVersion: 0, blocks: [
-            { type: 'procedures_defnoreturn', fields: { NAME: '畫 正方形' },
-              inputs: { STACK: { block: { type: 'math_change', fields: { VAR: { id: 'v' } }, inputs: { DELTA: num(1) } } } } },
-            { type: 'maki_start', next: { block: { type: 'procedures_callnoreturn', extraState: { name: '畫 正方形' },
-                next: { block: { type: 'maki_wait', inputs: { TIME: { block: { type: 'math_random_int', inputs: { FROM: num(1), TO: num(9) } } } } } } } } },
-        ] },
-    }));
+    const code = generateProgram(
+        ws({
+            variables: [{ name: '圈數', id: 'v' }],
+            blocks: {
+                languageVersion: 0,
+                blocks: [
+                    {
+                        type: 'procedures_defnoreturn',
+                        fields: { NAME: '畫 正方形' },
+                        inputs: {
+                            STACK: {
+                                block: {
+                                    type: 'math_change',
+                                    fields: { VAR: { id: 'v' } },
+                                    inputs: { DELTA: num(1) },
+                                },
+                            },
+                        },
+                    },
+                    {
+                        type: 'maki_start',
+                        next: {
+                            block: {
+                                type: 'procedures_callnoreturn',
+                                extraState: { name: '畫 正方形' },
+                                next: {
+                                    block: {
+                                        type: 'maki_wait',
+                                        inputs: {
+                                            TIME: {
+                                                block: {
+                                                    type: 'math_random_int',
+                                                    inputs: {
+                                                        FROM: num(1),
+                                                        TO: num(9),
+                                                    },
+                                                },
+                                            },
+                                        },
+                                    },
+                                },
+                            },
+                        },
+                    },
+                ],
+            },
+        }),
+    );
     expect(code).toContain('圈數 = 0');
     expect(code).toContain('def 畫_正方形():\n    global 圈數\n    圈數 += 1');
     expect(code).toContain('import urandom as random');
