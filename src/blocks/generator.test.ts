@@ -337,7 +337,7 @@ test('馬達轉到固定位置', () => {
                         next: {
                             block: {
                                 type: 'maki_motor_run_target',
-                                fields: { PORT: 'C', WAIT: 'True' },
+                                fields: { PORT: 'C', WAIT: 'True', DIR: 'ccw' },
                                 inputs: { SPEED: num(300), TARGET: num(-90) },
                             },
                         },
@@ -347,8 +347,9 @@ test('馬達轉到固定位置', () => {
         }),
     );
     expect(code).toContain('motor_C = Motor(Port.C)');
+    expect(code).toContain('motor_go_to(motor_C, 300, -90, "ccw", True)');
     expect(code).toContain(
-        'motor_C.run_target(motor_speed(motor_C, 300), -90, wait=True)',
+        'def motor_go_to(motor, percent, position, direction, wait_done):',
     );
 });
 

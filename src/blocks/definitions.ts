@@ -89,11 +89,20 @@ const definitions = [
     },
     {
         type: 'maki_motor_run_target',
-        message0: '馬達 %1 以速度 %2 %% 轉到 %3 度的位置 %4',
+        message0: '馬達 %1 以速度 %2 %% 轉到 %3 度的位置，方向 %4 %5',
         args0: [
             portField(),
             valueIn('SPEED'),
             valueIn('TARGET'),
+            {
+                type: 'field_dropdown',
+                name: 'DIR',
+                options: [
+                    ['最短距離', 'shortest'],
+                    ['順時針', 'cw'],
+                    ['逆時針', 'ccw'],
+                ],
+            },
             { type: 'field_dropdown', name: 'WAIT', options: WAIT_OPTIONS },
         ],
         inputsInline: true,
@@ -101,7 +110,7 @@ const definitions = [
         nextStatement: null,
         colour: COLOR.motor,
         tooltip:
-            '讓馬達轉到固定的位置，不管它現在在哪裡。0 度是馬達上標記對齊的位置，或用「角度歸零」設定的位置。常用在手臂、夾爪回到固定位置。',
+            '讓馬達轉到馬達刻度上的固定位置（0～359 度），像 SPIKE 一樣。0 度是馬達上標記對齊的位置。「最短距離」會自動選比較近的方向；「順時針／逆時針」會固定往那個方向轉（從馬達的正面看）。常用在手臂、夾爪回到固定位置。',
     },
     {
         type: 'maki_motor_run_time',

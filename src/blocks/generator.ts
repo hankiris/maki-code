@@ -40,6 +40,7 @@ class DeviceRegistry {
     driveUsed = false;
     timerUsed = false;
     motorPctUsed = false;
+    motorGoToUsed = false;
 
     motor(port: string): string {
         if (!this.motors.has(port)) {
@@ -150,6 +151,23 @@ class DeviceRegistry {
                 '',
             );
         }
+        if (this.motorGoToUsed) {
+            lines.push(
+                '',
+                'def motor_go_to(motor, percent, position, direction, wait_done):',
+                '    # 轉到馬達刻度上的位置（0～359 度），可以選最短距離、順時針或逆時針',
+                '    now = motor.angle()',
+                '    forward = (position - now) % 360',
+                '    if direction == "cw":',
+                '        delta = forward',
+                '    elif direction == "ccw":',
+                '        delta = forward - 360 if forward else 0',
+                '    else:',
+                '        delta = forward if forward <= 180 else forward - 360',
+                '    motor.run_target(motor_speed(motor, percent), now + delta, wait=wait_done)',
+                '',
+            );
+        }
         return lines.join('\n') + '\n';
     }
 }
@@ -181,13 +199,17 @@ const gens: Record<string, Fn> = {
             'ANGLE',
             '360',
         )}, wait=${b.getFieldValue('WAIT')})\n`,
-    maki_motor_run_target: (b, g) =>
-        `${devices.motor(port(b))}.run_target(${mspeed(b, g)}, ${val(
+    maki_motor_run_target: (b, g) => {
+        devices.motorPctUsed = true;
+        devices.motorGoToUsed = true;
+        const dir = b.getFieldValue('DIR') || 'shortest';
+        return `motor_go_to(${devices.motor(port(b))}, ${val(
             b,
             g,
-            'TARGET',
-            '0',
-        )}, wait=${b.getFieldValue('WAIT')})\n`,
+            'SPEED',
+            '50',
+        )}, ${val(b, g, 'TARGET', '0')}, "${dir}", ${b.getFieldValue('WAIT')})\n`;
+    },
     maki_motor_run_time: (b, g) =>
         `${devices.motor(port(b))}.run_time(${mspeed(b, g)}, ${val(
             b,

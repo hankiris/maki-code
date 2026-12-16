@@ -468,6 +468,8 @@ const Editor: React.FunctionComponent = () => {
             lineNumbersMinChars: 4,
             wordBasedSuggestions: 'off',
             selectionClipboard: false, // don't copy selection on Linux
+            // 上方留空間給右上角的「Python／即時數值」切換按鈕
+            padding: { top: 52 },
         });
 
         monacoEditor.focus();
