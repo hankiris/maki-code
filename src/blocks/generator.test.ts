@@ -532,7 +532,7 @@ test('沒有停止方式設定時，程式保持簡單', () => {
     expect(code).not.toContain('robot_then');
 });
 
-test('LEGO 遙控器', () => {
+test('Xbox 控制器', () => {
     const code = generateProgram(
         ws({
             blocks: {
@@ -542,31 +542,55 @@ test('LEGO 遙控器', () => {
                         type: 'maki_start',
                         next: {
                             block: {
-                                type: 'maki_remote_setup',
-                                fields: { NAME: '一號車', TIMEOUT: 5 },
+                                type: 'maki_xbox_setup',
                                 next: {
                                     block: {
-                                        type: 'maki_remote_light',
-                                        fields: { COLOR: 'Color.RED' },
+                                        type: 'maki_wait_until',
+                                        inputs: {
+                                            COND: {
+                                                block: {
+                                                    type: 'maki_xbox_pressed',
+                                                    fields: { BUTTON: 'Button.A' },
+                                                },
+                                            },
+                                        },
                                         next: {
                                             block: {
-                                                type: 'maki_wait_until',
+                                                type: 'maki_motor_run',
+                                                fields: { PORT: 'C' },
                                                 inputs: {
-                                                    COND: {
+                                                    SPEED: {
                                                         block: {
-                                                            type: 'maki_remote_pressed',
+                                                            type: 'maki_xbox_joystick',
                                                             fields: {
-                                                                BUTTON: 'Button.CENTER',
+                                                                STICK: 'joystick_right',
+                                                                AXIS: '1',
                                                             },
                                                         },
                                                     },
                                                 },
                                                 next: {
                                                     block: {
-                                                        type: 'maki_remote_drive',
+                                                        type: 'text_print',
                                                         inputs: {
-                                                            SPEED: num(60),
-                                                            TURN: num(40),
+                                                            TEXT: {
+                                                                block: {
+                                                                    type: 'maki_xbox_trigger',
+                                                                    fields: {
+                                                                        SIDE: '0',
+                                                                    },
+                                                                },
+                                                            },
+                                                        },
+                                                        next: {
+                                                            block: {
+                                                                type: 'maki_xbox_rumble',
+                                                                inputs: {
+                                                                    POWER: num(80),
+                                                                    TIME: num(300),
+                                                                    COUNT: num(2),
+                                                                },
+                                                            },
                                                         },
                                                     },
                                                 },
@@ -581,39 +605,24 @@ test('LEGO 遙控器', () => {
             },
         }),
     );
-    expect(code).toContain('ForceSensor, Remote');
-    expect(code).toContain('remote = Remote("一號車", timeout=5000)');
-    expect(code).toContain('remote.light.on(Color.RED)');
-    expect(code).toContain('while not (Button.CENTER in remote.buttons.pressed()):');
+    expect(code).toContain('from pybricks.iodevices import XboxController');
+    expect(code).toContain('controller = XboxController()');
+    expect(code).toContain('while not (Button.A in controller.buttons.pressed()):');
     expect(code).toContain(
-        '    go = (Button.LEFT_PLUS in pressed) - (Button.LEFT_MINUS in pressed)',
+        'motor_C.run(motor_speed(motor_C, controller.joystick_right()[1]))',
     );
-    expect(code).toContain(
-        'robot.drive(ROBOT_MAX_SPEED * robot_pct(60) * go, ROBOT_MAX_TURN * robot_pct(40) * side)',
-    );
+    expect(code).toContain('print(controller.triggers()[0])');
+    expect(code).toContain('controller.rumble(80, 300, 2, 100)');
 });
 
-test('沒有設定積木也會自動連遙控器', () => {
+test('沒用到 Xbox 控制器時不會連接', () => {
     const code = generateProgram(
         ws({
             blocks: {
                 languageVersion: 0,
-                blocks: [
-                    {
-                        type: 'maki_start',
-                        next: {
-                            block: {
-                                type: 'text_print',
-                                inputs: {
-                                    TEXT: { block: { type: 'maki_remote_none' } },
-                                },
-                            },
-                        },
-                    },
-                ],
+                blocks: [{ type: 'maki_start' }],
             },
         }),
     );
-    expect(code).toContain('remote = Remote(timeout=10000)');
-    expect(code).toContain('print(not remote.buttons.pressed())');
+    expect(code).not.toContain('XboxController');
 });

@@ -47,14 +47,12 @@ class DeviceRegistry {
     motorLimitsUsed = false;
     /** 有「設定車子停止方式」積木時，車子動作都加上 then=。 */
     robotThenUsed = false;
-    /** 遙控器：undefined 表示沒用到；有用到時記下名稱和等待時間。 */
-    remote: { name: string; timeout: number } | undefined;
+    /** 有用到 Xbox 控制器。 */
+    xboxUsed = false;
 
-    useRemote(): string {
-        if (!this.remote) {
-            this.remote = { name: '', timeout: 10 };
-        }
-        return 'remote';
+    xbox(): string {
+        this.xboxUsed = true;
+        return 'controller';
     }
 
     motor(port: string): string {
@@ -105,12 +103,11 @@ class DeviceRegistry {
         const lines = [
             HEADER_COMMENT,
             'from pybricks.hubs import PrimeHub',
-            this.remote
-                ? 'from pybricks.pupdevices import Motor, ColorSensor, UltrasonicSensor, ForceSensor, Remote'
-                : 'from pybricks.pupdevices import Motor, ColorSensor, UltrasonicSensor, ForceSensor',
+            'from pybricks.pupdevices import Motor, ColorSensor, UltrasonicSensor, ForceSensor',
             'from pybricks.parameters import Button, Color, Direction, Icon, Port, Stop',
             'from pybricks.robotics import DriveBase',
             'from pybricks.tools import wait, StopWatch',
+            ...(this.xboxUsed ? ['from pybricks.iodevices import XboxController'] : []),
             '',
             'hub = PrimeHub()',
         ];
@@ -162,12 +159,10 @@ class DeviceRegistry {
         if (this.timerUsed) {
             lines.push('timer = StopWatch()');
         }
-        if (this.remote) {
-            const { name, timeout } = this.remote;
-            const nameArg = name ? `${JSON.stringify(name)}, ` : '';
+        if (this.xboxUsed) {
             lines.push(
-                '# 連接遙控器：先按遙控器中間的綠色按鈕，讓白燈閃爍',
-                `remote = Remote(${nameArg}timeout=${Math.round(timeout * 1000)})`,
+                '# 連接 Xbox 控制器：第一次要按住控制器背面的配對鍵，讓 Xbox 鍵快速閃爍',
+                'controller = XboxController()',
             );
         }
         if (this.motorPctUsed) {
@@ -435,36 +430,33 @@ const gens: Record<string, Fn> = {
     maki_timer: () => [`${devices.timer()}.time()`, Order.FUNCTION_CALL],
     maki_timer_reset: () => `${devices.timer()}.reset()\n`,
 
-    maki_remote_setup: () => '',
-    maki_remote_pressed: (b) => [
-        `${b.getFieldValue('BUTTON')} in ${devices.useRemote()}.buttons.pressed()`,
+    maki_xbox_setup: () => {
+        devices.xbox();
+        return '';
+    },
+    maki_xbox_pressed: (b) => [
+        `${b.getFieldValue('BUTTON')} in ${devices.xbox()}.buttons.pressed()`,
         Order.RELATIONAL,
     ],
-    maki_remote_none: () => [
-        `not ${devices.useRemote()}.buttons.pressed()`,
+    maki_xbox_none: () => [
+        `not ${devices.xbox()}.buttons.pressed()`,
         Order.LOGICAL_NOT,
     ],
-    maki_remote_light: (b) =>
-        `${devices.useRemote()}.light.on(${b.getFieldValue('COLOR')})\n`,
-    maki_remote_drive: (b, g) => {
-        const r = devices.useRemote();
-        const robot = devices.robot();
-        const I = g.INDENT;
-        const speed = val(b, g, 'SPEED', '50');
-        const turn = val(b, g, 'TURN', '50');
-        return (
-            `# 左邊 ＋／－：前進後退；右邊 ＋／－：左右轉\n` +
-            `while True:\n` +
-            `${I}pressed = ${r}.buttons.pressed()\n` +
-            `${I}go = (Button.LEFT_PLUS in pressed) - (Button.LEFT_MINUS in pressed)\n` +
-            `${I}side = (Button.RIGHT_PLUS in pressed) - (Button.RIGHT_MINUS in pressed)\n` +
-            `${I}if go or side:\n` +
-            `${I}${I}${robot}.drive(ROBOT_MAX_SPEED * robot_pct(${speed}) * go, ROBOT_MAX_TURN * robot_pct(${turn}) * side)\n` +
-            `${I}else:\n` +
-            `${I}${I}${robot}.stop()\n` +
-            `${I}wait(10)\n`
-        );
-    },
+    maki_xbox_joystick: (b) => [
+        `${devices.xbox()}.${b.getFieldValue('STICK')}()[${b.getFieldValue('AXIS')}]`,
+        Order.MEMBER,
+    ],
+    maki_xbox_trigger: (b) => [
+        `${devices.xbox()}.triggers()[${b.getFieldValue('SIDE')}]`,
+        Order.MEMBER,
+    ],
+    maki_xbox_rumble: (b, g) =>
+        `${devices.xbox()}.rumble(${val(b, g, 'POWER', '100')}, ${val(
+            b,
+            g,
+            'TIME',
+            '200',
+        )}, ${val(b, g, 'COUNT', '1')}, 100)\n`,
     maki_light_on: (b) => `hub.light.on(${b.getFieldValue('COLOR')})\n`,
     maki_light_off: () => 'hub.light.off()\n',
     maki_display_number: (b, g) => `hub.display.number(int(${val(b, g, 'VALUE')}))\n`,
@@ -574,14 +566,13 @@ export function generateProgram(workspace: Blockly.Workspace): string {
         });
     }
 
-    const remoteSetup = workspace
-        .getBlocksByType('maki_remote_setup', false)
-        .find((b) => b.isEnabled() && b.getRootBlock().type === 'maki_start');
-    if (remoteSetup) {
-        devices.remote = {
-            name: String(remoteSetup.getFieldValue('NAME') ?? '').trim(),
-            timeout: Number(remoteSetup.getFieldValue('TIMEOUT')) || 10,
-        };
+    // 有放「連接 Xbox 控制器」就一定在開頭連接
+    if (
+        workspace
+            .getBlocksByType('maki_xbox_setup', false)
+            .some((b) => b.isEnabled() && b.getRootBlock().type === 'maki_start')
+    ) {
+        devices.xbox();
     }
 
     // 有沒有停止方式的設定積木（有的話，動作積木才加上 then=）

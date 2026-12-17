@@ -17,7 +17,7 @@ export const COLOR = {
     operator: '#59C059',
     variable: '#FF8C1A',
     myblock: '#FF6680',
-    remote: '#00A3A3',
+    xbox: '#107C10',
 };
 
 export const PORTS: [string, string][] = ['A', 'B', 'C', 'D', 'E', 'F'].map((p) => [
@@ -39,15 +39,23 @@ export const COLORS: [string, string][] = [
     ['黑色', 'Color.BLACK'],
 ];
 
-/** LEGO 遙控器的 7 個按鈕。 */
-const REMOTE_BUTTONS: [string, string][] = [
-    ['左邊 ＋', 'Button.LEFT_PLUS'],
-    ['左邊紅色', 'Button.LEFT'],
-    ['左邊 －', 'Button.LEFT_MINUS'],
-    ['右邊 ＋', 'Button.RIGHT_PLUS'],
-    ['右邊紅色', 'Button.RIGHT'],
-    ['右邊 －', 'Button.RIGHT_MINUS'],
-    ['中間綠色', 'Button.CENTER'],
+/** Xbox 控制器的按鈕。 */
+const XBOX_BUTTONS: [string, string][] = [
+    ['A 鍵', 'Button.A'],
+    ['B 鍵', 'Button.B'],
+    ['X 鍵', 'Button.X'],
+    ['Y 鍵', 'Button.Y'],
+    ['LB（左肩鍵）', 'Button.LB'],
+    ['RB（右肩鍵）', 'Button.RB'],
+    ['十字鍵 上', 'Button.UP'],
+    ['十字鍵 下', 'Button.DOWN'],
+    ['十字鍵 左', 'Button.LEFT'],
+    ['十字鍵 右', 'Button.RIGHT'],
+    ['左搖桿按下', 'Button.LJ'],
+    ['右搖桿按下', 'Button.RJ'],
+    ['檢視鍵（兩個方框）', 'Button.VIEW'],
+    ['選單鍵（三條線）', 'Button.MENU'],
+    ['分享鍵', 'Button.UPLOAD'],
 ];
 
 const portField = (name = 'PORT') => ({ type: 'field_dropdown', name, options: PORTS });
@@ -357,53 +365,83 @@ const definitions = [
         tooltip: '從歸零之後，車子轉了幾度。',
     },
 
-    // ===== 遙控器（LEGO Powered Up 遙控器 88010）=====
+    // ===== Xbox 控制器 =====
     {
-        type: 'maki_remote_setup',
-        message0: '連接遙控器 名稱 %1 最多等 %2 秒',
-        args0: [
-            { type: 'field_input', name: 'NAME', text: '' },
-            num('TIMEOUT', 10, 1, 60),
-        ],
+        type: 'maki_xbox_setup',
+        message0: '連接 Xbox 控制器',
         previousStatement: null,
         nextStatement: null,
-        colour: COLOR.remote,
+        colour: COLOR.xbox,
         tooltip:
-            '連接 LEGO 遙控器。先按遙控器中間的綠色按鈕開機，讓白燈閃爍。名稱可以空白，會連第一個找到的遙控器；教室裡有很多台時，請填遙控器的名稱。放在「當程式開始」的最前面。沒放這個積木時，會自動連第一個找到的遙控器。',
+            '連接 Xbox 無線控制器，放在「當程式開始」的最前面（沒放的話，用到控制器時也會自動連接）。第一次使用要配對：打開控制器，按住背面的配對鍵幾秒，Xbox 鍵快速閃爍時執行程式；連上後 Xbox 鍵會一直亮著。之後同一台主機只要打開控制器就會自動連上。',
     },
     {
-        type: 'maki_remote_pressed',
-        message0: '遙控器的 %1 按鈕被按下？',
-        args0: [{ type: 'field_dropdown', name: 'BUTTON', options: REMOTE_BUTTONS }],
+        type: 'maki_xbox_pressed',
+        message0: 'Xbox 控制器的 %1 被按下？',
+        args0: [{ type: 'field_dropdown', name: 'BUTTON', options: XBOX_BUTTONS }],
         output: 'Boolean',
-        colour: COLOR.remote,
-        tooltip: '遙控器上這個按鈕被按住時是「真」。可以同時按好幾個按鈕。',
+        colour: COLOR.xbox,
+        tooltip: '控制器上這個按鈕被按住時是「真」。十字鍵最多同時按兩個方向。',
     },
     {
-        type: 'maki_remote_none',
-        message0: '遙控器沒有按任何按鈕？',
+        type: 'maki_xbox_none',
+        message0: 'Xbox 控制器沒有按任何按鈕？',
         output: 'Boolean',
-        colour: COLOR.remote,
-        tooltip: '遙控器上一個按鈕都沒按時是「真」。',
+        colour: COLOR.xbox,
+        tooltip: '控制器上一個按鈕都沒按時是「真」（不包含搖桿和扳機的位置）。',
     },
     {
-        type: 'maki_remote_light',
-        message0: '遙控器燈號亮 %1',
-        args0: [{ type: 'field_dropdown', name: 'COLOR', options: COLORS }],
-        previousStatement: null,
-        nextStatement: null,
-        colour: COLOR.remote,
-        tooltip: '改變遙控器上燈的顏色，可以用來分辨是哪一台車的遙控器。',
+        type: 'maki_xbox_joystick',
+        message0: 'Xbox %1 的 %2 （%%）',
+        args0: [
+            {
+                type: 'field_dropdown',
+                name: 'STICK',
+                options: [
+                    ['左搖桿', 'joystick_left'],
+                    ['右搖桿', 'joystick_right'],
+                ],
+            },
+            {
+                type: 'field_dropdown',
+                name: 'AXIS',
+                options: [
+                    ['上下', '1'],
+                    ['左右', '0'],
+                ],
+            },
+        ],
+        output: 'Number',
+        colour: COLOR.xbox,
+        tooltip:
+            '搖桿推多遠，-100～100%，放開是 0。上下：往上推是正數；左右：往右推是正數。',
     },
     {
-        type: 'maki_remote_drive',
-        message0: '一直用遙控器開車 速度 %1 %% 轉彎 %2 %%',
-        args0: [valueIn('SPEED'), valueIn('TURN')],
+        type: 'maki_xbox_trigger',
+        message0: 'Xbox %1 扳機按多深（%%）',
+        args0: [
+            {
+                type: 'field_dropdown',
+                name: 'SIDE',
+                options: [
+                    ['右（RT）', '1'],
+                    ['左（LT）', '0'],
+                ],
+            },
+        ],
+        output: 'Number',
+        colour: COLOR.xbox,
+        tooltip: '扳機按下去多深，0～100%，放開是 0。',
+    },
+    {
+        type: 'maki_xbox_rumble',
+        message0: 'Xbox 控制器震動 強度 %1 %% 每次 %2 毫秒 震 %3 次',
+        args0: [valueIn('POWER'), valueIn('TIME'), valueIn('COUNT')],
         inputsInline: true,
         previousStatement: null,
-        colour: COLOR.remote,
-        tooltip:
-            '左邊的 ＋／－ 控制前進後退，右邊的 ＋／－ 控制左右轉，兩邊一起按可以邊走邊彎。這個積木會一直執行，所以後面不能再接積木。車子的設定請用「移動」裡的「設定車子」。',
+        nextStatement: null,
+        colour: COLOR.xbox,
+        tooltip: '讓控制器震動，例如撞到東西或完成任務時提醒。震完才會做下一個積木。',
     },
 
     // ===== 感測器 =====
