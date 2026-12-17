@@ -47,6 +47,15 @@ class DeviceRegistry {
     motorLimitsUsed = false;
     /** 有「設定車子停止方式」積木時，車子動作都加上 then=。 */
     robotThenUsed = false;
+    /** 遙控器：undefined 表示沒用到；有用到時記下名稱和等待時間。 */
+    remote: { name: string; timeout: number } | undefined;
+
+    useRemote(): string {
+        if (!this.remote) {
+            this.remote = { name: '', timeout: 10 };
+        }
+        return 'remote';
+    }
 
     motor(port: string): string {
         if (!this.motors.has(port)) {
@@ -96,7 +105,9 @@ class DeviceRegistry {
         const lines = [
             HEADER_COMMENT,
             'from pybricks.hubs import PrimeHub',
-            'from pybricks.pupdevices import Motor, ColorSensor, UltrasonicSensor, ForceSensor',
+            this.remote
+                ? 'from pybricks.pupdevices import Motor, ColorSensor, UltrasonicSensor, ForceSensor, Remote'
+                : 'from pybricks.pupdevices import Motor, ColorSensor, UltrasonicSensor, ForceSensor',
             'from pybricks.parameters import Button, Color, Direction, Icon, Port, Stop',
             'from pybricks.robotics import DriveBase',
             'from pybricks.tools import wait, StopWatch',
@@ -150,6 +161,14 @@ class DeviceRegistry {
         }
         if (this.timerUsed) {
             lines.push('timer = StopWatch()');
+        }
+        if (this.remote) {
+            const { name, timeout } = this.remote;
+            const nameArg = name ? `${JSON.stringify(name)}, ` : '';
+            lines.push(
+                '# 連接遙控器：先按遙控器中間的綠色按鈕，讓白燈閃爍',
+                `remote = Remote(${nameArg}timeout=${Math.round(timeout * 1000)})`,
+            );
         }
         if (this.motorPctUsed) {
             lines.push(
@@ -416,6 +435,36 @@ const gens: Record<string, Fn> = {
     maki_timer: () => [`${devices.timer()}.time()`, Order.FUNCTION_CALL],
     maki_timer_reset: () => `${devices.timer()}.reset()\n`,
 
+    maki_remote_setup: () => '',
+    maki_remote_pressed: (b) => [
+        `${b.getFieldValue('BUTTON')} in ${devices.useRemote()}.buttons.pressed()`,
+        Order.RELATIONAL,
+    ],
+    maki_remote_none: () => [
+        `not ${devices.useRemote()}.buttons.pressed()`,
+        Order.LOGICAL_NOT,
+    ],
+    maki_remote_light: (b) =>
+        `${devices.useRemote()}.light.on(${b.getFieldValue('COLOR')})\n`,
+    maki_remote_drive: (b, g) => {
+        const r = devices.useRemote();
+        const robot = devices.robot();
+        const I = g.INDENT;
+        const speed = val(b, g, 'SPEED', '50');
+        const turn = val(b, g, 'TURN', '50');
+        return (
+            `# 左邊 ＋／－：前進後退；右邊 ＋／－：左右轉\n` +
+            `while True:\n` +
+            `${I}pressed = ${r}.buttons.pressed()\n` +
+            `${I}go = (Button.LEFT_PLUS in pressed) - (Button.LEFT_MINUS in pressed)\n` +
+            `${I}side = (Button.RIGHT_PLUS in pressed) - (Button.RIGHT_MINUS in pressed)\n` +
+            `${I}if go or side:\n` +
+            `${I}${I}${robot}.drive(ROBOT_MAX_SPEED * robot_pct(${speed}) * go, ROBOT_MAX_TURN * robot_pct(${turn}) * side)\n` +
+            `${I}else:\n` +
+            `${I}${I}${robot}.stop()\n` +
+            `${I}wait(10)\n`
+        );
+    },
     maki_light_on: (b) => `hub.light.on(${b.getFieldValue('COLOR')})\n`,
     maki_light_off: () => 'hub.light.off()\n',
     maki_display_number: (b, g) => `hub.display.number(int(${val(b, g, 'VALUE')}))\n`,
@@ -523,6 +572,16 @@ export function generateProgram(workspace: Blockly.Workspace): string {
             axle: Number(setup.getFieldValue('AXLE')),
             gyro: setup.getFieldValue('GYRO') === 'TRUE',
         });
+    }
+
+    const remoteSetup = workspace
+        .getBlocksByType('maki_remote_setup', false)
+        .find((b) => b.isEnabled() && b.getRootBlock().type === 'maki_start');
+    if (remoteSetup) {
+        devices.remote = {
+            name: String(remoteSetup.getFieldValue('NAME') ?? '').trim(),
+            timeout: Number(remoteSetup.getFieldValue('TIMEOUT')) || 10,
+        };
     }
 
     // 有沒有停止方式的設定積木（有的話，動作積木才加上 then=）

@@ -92,6 +92,21 @@ export const toolbox = {
         },
         {
             kind: 'category',
+            name: '遙控器',
+            colour: COLOR.remote,
+            contents: [
+                label('設定'),
+                block('maki_remote_setup'),
+                block('maki_remote_light', undefined, { COLOR: 'Color.GREEN' }),
+                label('按鈕'),
+                block('maki_remote_pressed'),
+                block('maki_remote_none'),
+                label('快速開車'),
+                block('maki_remote_drive', { SPEED: n(50), TURN: n(50) }),
+            ],
+        },
+        {
+            kind: 'category',
             name: '事件',
             colour: COLOR.start,
             contents: [block('maki_start')],

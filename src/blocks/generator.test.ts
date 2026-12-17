@@ -531,3 +531,89 @@ test('沒有停止方式設定時，程式保持簡單', () => {
     expect(code).toContain('robot.straight(100)\n');
     expect(code).not.toContain('robot_then');
 });
+
+test('LEGO 遙控器', () => {
+    const code = generateProgram(
+        ws({
+            blocks: {
+                languageVersion: 0,
+                blocks: [
+                    {
+                        type: 'maki_start',
+                        next: {
+                            block: {
+                                type: 'maki_remote_setup',
+                                fields: { NAME: '一號車', TIMEOUT: 5 },
+                                next: {
+                                    block: {
+                                        type: 'maki_remote_light',
+                                        fields: { COLOR: 'Color.RED' },
+                                        next: {
+                                            block: {
+                                                type: 'maki_wait_until',
+                                                inputs: {
+                                                    COND: {
+                                                        block: {
+                                                            type: 'maki_remote_pressed',
+                                                            fields: {
+                                                                BUTTON: 'Button.CENTER',
+                                                            },
+                                                        },
+                                                    },
+                                                },
+                                                next: {
+                                                    block: {
+                                                        type: 'maki_remote_drive',
+                                                        inputs: {
+                                                            SPEED: num(60),
+                                                            TURN: num(40),
+                                                        },
+                                                    },
+                                                },
+                                            },
+                                        },
+                                    },
+                                },
+                            },
+                        },
+                    },
+                ],
+            },
+        }),
+    );
+    expect(code).toContain('ForceSensor, Remote');
+    expect(code).toContain('remote = Remote("一號車", timeout=5000)');
+    expect(code).toContain('remote.light.on(Color.RED)');
+    expect(code).toContain('while not (Button.CENTER in remote.buttons.pressed()):');
+    expect(code).toContain(
+        '    go = (Button.LEFT_PLUS in pressed) - (Button.LEFT_MINUS in pressed)',
+    );
+    expect(code).toContain(
+        'robot.drive(ROBOT_MAX_SPEED * robot_pct(60) * go, ROBOT_MAX_TURN * robot_pct(40) * side)',
+    );
+});
+
+test('沒有設定積木也會自動連遙控器', () => {
+    const code = generateProgram(
+        ws({
+            blocks: {
+                languageVersion: 0,
+                blocks: [
+                    {
+                        type: 'maki_start',
+                        next: {
+                            block: {
+                                type: 'text_print',
+                                inputs: {
+                                    TEXT: { block: { type: 'maki_remote_none' } },
+                                },
+                            },
+                        },
+                    },
+                ],
+            },
+        }),
+    );
+    expect(code).toContain('remote = Remote(timeout=10000)');
+    expect(code).toContain('print(not remote.buttons.pressed())');
+});

@@ -13,7 +13,6 @@
 
 // ===== 編輯區版面：左邊積木（或 Python）、右側欄（Python 或即時數值）=====
 .pb-editor-side-dashboard,
-.pb-editor-side-remote,
 .pb-editor-side-switch {
     display: none;
 }
@@ -52,8 +51,7 @@
     }
 
     // 右側欄顯示即時數值
-    &.pb-side-dashboard > .pb-editor-side-dashboard,
-    &.pb-side-remote > .pb-editor-side-remote {
+    &.pb-side-dashboard > .pb-editor-side-dashboard {
         display: flex;
         flex: 0 0 36%;
         min-width: 300px;

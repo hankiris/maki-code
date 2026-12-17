@@ -17,6 +17,7 @@ export const COLOR = {
     operator: '#59C059',
     variable: '#FF8C1A',
     myblock: '#FF6680',
+    remote: '#00A3A3',
 };
 
 export const PORTS: [string, string][] = ['A', 'B', 'C', 'D', 'E', 'F'].map((p) => [
@@ -36,6 +37,17 @@ export const COLORS: [string, string][] = [
     ['洋紅色', 'Color.MAGENTA'],
     ['白色', 'Color.WHITE'],
     ['黑色', 'Color.BLACK'],
+];
+
+/** LEGO 遙控器的 7 個按鈕。 */
+const REMOTE_BUTTONS: [string, string][] = [
+    ['左邊 ＋', 'Button.LEFT_PLUS'],
+    ['左邊紅色', 'Button.LEFT'],
+    ['左邊 －', 'Button.LEFT_MINUS'],
+    ['右邊 ＋', 'Button.RIGHT_PLUS'],
+    ['右邊紅色', 'Button.RIGHT'],
+    ['右邊 －', 'Button.RIGHT_MINUS'],
+    ['中間綠色', 'Button.CENTER'],
 ];
 
 const portField = (name = 'PORT') => ({ type: 'field_dropdown', name, options: PORTS });
@@ -343,6 +355,55 @@ const definitions = [
         output: 'Number',
         colour: COLOR.drive,
         tooltip: '從歸零之後，車子轉了幾度。',
+    },
+
+    // ===== 遙控器（LEGO Powered Up 遙控器 88010）=====
+    {
+        type: 'maki_remote_setup',
+        message0: '連接遙控器 名稱 %1 最多等 %2 秒',
+        args0: [
+            { type: 'field_input', name: 'NAME', text: '' },
+            num('TIMEOUT', 10, 1, 60),
+        ],
+        previousStatement: null,
+        nextStatement: null,
+        colour: COLOR.remote,
+        tooltip:
+            '連接 LEGO 遙控器。先按遙控器中間的綠色按鈕開機，讓白燈閃爍。名稱可以空白，會連第一個找到的遙控器；教室裡有很多台時，請填遙控器的名稱。放在「當程式開始」的最前面。沒放這個積木時，會自動連第一個找到的遙控器。',
+    },
+    {
+        type: 'maki_remote_pressed',
+        message0: '遙控器的 %1 按鈕被按下？',
+        args0: [{ type: 'field_dropdown', name: 'BUTTON', options: REMOTE_BUTTONS }],
+        output: 'Boolean',
+        colour: COLOR.remote,
+        tooltip: '遙控器上這個按鈕被按住時是「真」。可以同時按好幾個按鈕。',
+    },
+    {
+        type: 'maki_remote_none',
+        message0: '遙控器沒有按任何按鈕？',
+        output: 'Boolean',
+        colour: COLOR.remote,
+        tooltip: '遙控器上一個按鈕都沒按時是「真」。',
+    },
+    {
+        type: 'maki_remote_light',
+        message0: '遙控器燈號亮 %1',
+        args0: [{ type: 'field_dropdown', name: 'COLOR', options: COLORS }],
+        previousStatement: null,
+        nextStatement: null,
+        colour: COLOR.remote,
+        tooltip: '改變遙控器上燈的顏色，可以用來分辨是哪一台車的遙控器。',
+    },
+    {
+        type: 'maki_remote_drive',
+        message0: '一直用遙控器開車 速度 %1 %% 轉彎 %2 %%',
+        args0: [valueIn('SPEED'), valueIn('TURN')],
+        inputsInline: true,
+        previousStatement: null,
+        colour: COLOR.remote,
+        tooltip:
+            '左邊的 ＋／－ 控制前進後退，右邊的 ＋／－ 控制左右轉，兩邊一起按可以邊走邊彎。這個積木會一直執行，所以後面不能再接積木。車子的設定請用「移動」裡的「設定車子」。',
     },
 
     // ===== 感測器 =====
