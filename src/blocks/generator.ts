@@ -41,6 +41,12 @@ class DeviceRegistry {
     timerUsed = false;
     motorPctUsed = false;
     motorGoToUsed = false;
+    /** 有「設定馬達停止方式」積木時，馬達動作都加上 then=。 */
+    motorThenUsed = false;
+    /** 有加速度或馬力設定時，需要記住馬達原本的設定。 */
+    motorLimitsUsed = false;
+    /** 有「設定車子停止方式」積木時，車子動作都加上 then=。 */
+    robotThenUsed = false;
 
     motor(port: string): string {
         if (!this.motors.has(port)) {
@@ -125,12 +131,22 @@ class DeviceRegistry {
                 '# 預設速度大約是最快的 40%，用來把百分比換成實際速度',
                 'ROBOT_MAX_SPEED = robot.settings()[0] / 0.4',
                 'ROBOT_MAX_TURN = robot.settings()[2] / 0.4',
+                '# 原本的加速度，加速度設定的 100% 就是這個值',
+                'ROBOT_ACCEL = robot.settings()[1]',
+                'ROBOT_TURN_ACCEL = robot.settings()[3]',
                 '',
                 '',
                 'def robot_pct(percent):',
                 '    return max(-100, min(100, percent)) / 100',
                 '',
             );
+            if (this.robotThenUsed) {
+                lines.push(
+                    '# 車子動作結束後怎麼停（可以用積木改）',
+                    'robot_then = Stop.HOLD',
+                    '',
+                );
+            }
         }
         if (this.timerUsed) {
             lines.push('timer = StopWatch()');
@@ -151,6 +167,46 @@ class DeviceRegistry {
                 '',
             );
         }
+        if (this.motorThenUsed || this.motorGoToUsed) {
+            lines.push(
+                '',
+                '# 每顆馬達動作結束後怎麼停（可以用積木改）',
+                'motor_then_modes = {}',
+                '',
+                '',
+                'def motor_then(motor):',
+                '    return motor_then_modes.get(id(motor), Stop.HOLD)',
+                '',
+            );
+        }
+        if (this.motorLimitsUsed) {
+            lines.push(
+                '',
+                '# 記住每顆馬達原本的最快速度、加速度、馬力',
+                'motor_defaults = {}',
+                '',
+                '',
+                'def motor_default(motor):',
+                '    if id(motor) not in motor_defaults:',
+                '        motor_defaults[id(motor)] = motor.control.limits()',
+                '    return motor_defaults[id(motor)]',
+                '',
+                '',
+                'def motor_set_accel(motor, percent):',
+                '    # 100% 是原本的加速度；數字越小起步和停下越慢、越平穩',
+                '    speed, accel, torque = motor_default(motor)',
+                '    percent = max(1, min(200, percent))',
+                '    motor.control.limits(motor.control.limits()[0], accel * percent / 100, motor.control.limits()[2])',
+                '',
+                '',
+                'def motor_set_power(motor, percent):',
+                '    # 100% 是最大馬力；數字越小越沒力，卡住時比較不會硬轉',
+                '    speed, accel, torque = motor_default(motor)',
+                '    percent = max(1, min(100, percent))',
+                '    motor.control.limits(motor.control.limits()[0], motor.control.limits()[1], torque * percent / 100)',
+                '',
+            );
+        }
         if (this.motorGoToUsed) {
             lines.push(
                 '',
@@ -164,7 +220,7 @@ class DeviceRegistry {
                 '        delta = forward - 360 if forward else 0',
                 '    else:',
                 '        delta = forward if forward <= 180 else forward - 360',
-                '    motor.run_target(motor_speed(motor, percent), now + delta, wait=wait_done)',
+                '    motor.run_target(motor_speed(motor, percent), now + delta, then=motor_then(motor), wait=wait_done)',
                 '',
             );
         }
@@ -189,6 +245,19 @@ const mspeed = (b: Blockly.Block, g: Gen) => {
     return `motor_speed(${devices.motor(port(b))}, ${val(b, g, 'SPEED', '50')})`;
 };
 
+/** 馬達動作後面要加的停止方式（有設定積木時才加）。 */
+const mthen = (b: Blockly.Block) =>
+    devices.motorThenUsed ? `then=motor_then(${devices.motor(port(b))}), ` : '';
+
+/** 車子動作後面要加的停止方式（有設定積木時才加）。 */
+const rthen = () => (devices.robotThenUsed ? ', then=robot_then' : '');
+
+const STOP_NAMES: Record<string, string> = {
+    'Stop.HOLD': 'Stop.HOLD',
+    'Stop.BRAKE': 'Stop.BRAKE',
+    'Stop.COAST': 'Stop.COAST',
+};
+
 const gens: Record<string, Fn> = {
     maki_start: () => '',
 
@@ -198,7 +267,7 @@ const gens: Record<string, Fn> = {
             g,
             'ANGLE',
             '360',
-        )}, wait=${b.getFieldValue('WAIT')})\n`,
+        )}, ${mthen(b)}wait=${b.getFieldValue('WAIT')})\n`,
     maki_motor_run_target: (b, g) => {
         devices.motorPctUsed = true;
         devices.motorGoToUsed = true;
@@ -216,7 +285,7 @@ const gens: Record<string, Fn> = {
             g,
             'TIME',
             '1000',
-        )}, wait=${b.getFieldValue('WAIT')})\n`,
+        )}, ${mthen(b)}wait=${b.getFieldValue('WAIT')})\n`,
     maki_motor_run: (b, g) => `${devices.motor(port(b))}.run(${mspeed(b, g)})\n`,
     maki_motor_stop: (b) => {
         const m = devices.motor(port(b));
@@ -230,6 +299,28 @@ const gens: Record<string, Fn> = {
         }
     },
     maki_motor_reset: (b) => `${devices.motor(port(b))}.reset_angle(0)\n`,
+    maki_motor_set_stop: (b) =>
+        `motor_then_modes[id(${devices.motor(port(b))})] = ${
+            STOP_NAMES[b.getFieldValue('MODE')] ?? 'Stop.HOLD'
+        }\n`,
+    maki_motor_set_accel: (b, g) => {
+        devices.motorLimitsUsed = true;
+        return `motor_set_accel(${devices.motor(port(b))}, ${val(
+            b,
+            g,
+            'ACCEL',
+            '100',
+        )})\n`;
+    },
+    maki_motor_set_power: (b, g) => {
+        devices.motorLimitsUsed = true;
+        return `motor_set_power(${devices.motor(port(b))}, ${val(
+            b,
+            g,
+            'POWER',
+            '100',
+        )})\n`;
+    },
     maki_motor_angle: (b) => [`${devices.motor(port(b))}.angle()`, Order.FUNCTION_CALL],
     maki_motor_speed: (b) => {
         devices.motorPctUsed = true;
@@ -239,15 +330,16 @@ const gens: Record<string, Fn> = {
     // 設定積木在產生前就先讀取（見 generateProgram），這裡不用輸出程式
     maki_drive_setup: () => '',
     maki_drive_straight: (b, g) =>
-        `${devices.robot()}.straight(${val(b, g, 'DIST', '100')})\n`,
-    maki_drive_turn: (b, g) => `${devices.robot()}.turn(${val(b, g, 'ANGLE', '90')})\n`,
+        `${devices.robot()}.straight(${val(b, g, 'DIST', '100')}${rthen()})\n`,
+    maki_drive_turn: (b, g) =>
+        `${devices.robot()}.turn(${val(b, g, 'ANGLE', '90')}${rthen()})\n`,
     maki_drive_curve: (b, g) =>
         `${devices.robot()}.arc(${val(b, g, 'RADIUS', '100')}, ${val(
             b,
             g,
             'ANGLE',
             '90',
-        )})\n`,
+        )}${rthen()})\n`,
     maki_drive_drive: (b, g) =>
         `${devices.robot()}.drive(ROBOT_MAX_SPEED * robot_pct(${val(
             b,
@@ -255,7 +347,34 @@ const gens: Record<string, Fn> = {
             'SPEED',
             '50',
         )}), ROBOT_MAX_TURN * robot_pct(${val(b, g, 'TURN', '0')}))\n`,
-    maki_drive_stop: () => `${devices.robot()}.stop()\n`,
+    maki_drive_stop: (b) => {
+        const r = devices.robot();
+        switch (b.getFieldValue('MODE')) {
+            case 'Stop.COAST':
+                return `${r}.stop()\n`;
+            case 'Stop.HOLD':
+                // 走 0 mm 並鎖住，車子會停在原地不被推動
+                return `${r}.straight(0, then=Stop.HOLD)\n`;
+            default:
+                return `${r}.brake()\n`;
+        }
+    },
+    maki_drive_set_stop: (b) =>
+        `${devices.robot()}_then = ${
+            STOP_NAMES[b.getFieldValue('MODE')] ?? 'Stop.HOLD'
+        }\n`,
+    maki_drive_accel: (b, g) =>
+        `${devices.robot()}.settings(straight_acceleration=ROBOT_ACCEL * max(1, min(200, ${val(
+            b,
+            g,
+            'STRAIGHT',
+            '100',
+        )})) / 100, turn_acceleration=ROBOT_TURN_ACCEL * max(1, min(200, ${val(
+            b,
+            g,
+            'TURN',
+            '100',
+        )})) / 100)\n`,
     maki_drive_speed: (b, g) =>
         `${devices.robot()}.settings(straight_speed=ROBOT_MAX_SPEED * robot_pct(${val(
             b,
@@ -307,6 +426,10 @@ const gens: Record<string, Fn> = {
 
     maki_beep: (b, g) =>
         `hub.speaker.beep(${val(b, g, 'FREQ', '500')}, ${val(b, g, 'TIME', '100')})\n`,
+    // 時間給負數：開始響之後馬上繼續下一個積木，聲音一直響到「停止聲音」
+    maki_beep_forever: (b, g) => `hub.speaker.beep(${val(b, g, 'FREQ', '500')}, -1)\n`,
+    // 時間給 0：馬上停止正在響的聲音
+    maki_beep_stop: () => 'hub.speaker.beep(500, 0)\n',
     maki_volume: (b) => `hub.speaker.volume(${b.getFieldValue('VOLUME')})\n`,
 
     // Blockly 原本會用 numbers 模組檢查型別，但主機上的 MicroPython 沒有這個模組
@@ -401,6 +524,12 @@ export function generateProgram(workspace: Blockly.Workspace): string {
             gyro: setup.getFieldValue('GYRO') === 'TRUE',
         });
     }
+
+    // 有沒有停止方式的設定積木（有的話，動作積木才加上 then=）
+    const used = (type: string) =>
+        workspace.getBlocksByType(type, false).some((b) => b.isEnabled());
+    devices.motorThenUsed = used('maki_motor_set_stop');
+    devices.robotThenUsed = used('maki_drive_set_stop');
 
     pythonGenerator.init(workspace);
 

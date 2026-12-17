@@ -30,6 +30,9 @@ export const toolbox = {
             contents: [
                 label('設定'),
                 block('maki_motor_reset'),
+                block('maki_motor_set_stop'),
+                block('maki_motor_set_accel', { ACCEL: n(100) }),
+                block('maki_motor_set_power', { POWER: n(100) }),
                 label('動作'),
                 block('maki_motor_run_angle', { SPEED: n(50), ANGLE: n(360) }),
                 block('maki_motor_run_target', { SPEED: n(50), TARGET: n(0) }),
@@ -49,6 +52,8 @@ export const toolbox = {
                 label('設定'),
                 block('maki_drive_setup', undefined, { LEFT: 'A', RIGHT: 'B' }),
                 block('maki_drive_speed', { STRAIGHT: n(50), TURN: n(50) }),
+                block('maki_drive_accel', { STRAIGHT: n(100), TURN: n(100) }),
+                block('maki_drive_set_stop'),
                 block('maki_drive_reset'),
                 label('動作'),
                 block('maki_drive_straight', { DIST: n(200) }),
@@ -80,6 +85,8 @@ export const toolbox = {
             colour: COLOR.sound,
             contents: [
                 block('maki_beep', { FREQ: n(440), TIME: n(200) }),
+                block('maki_beep_forever', { FREQ: n(440) }),
+                block('maki_beep_stop'),
                 block('maki_volume'),
             ],
         },

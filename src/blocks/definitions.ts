@@ -56,6 +56,13 @@ const STOP_OPTIONS = [
     ['慢慢停', 'Stop.COAST'],
 ];
 
+// 「動作完成後」的選項：預設是鎖住不動，放第一個
+const STOP_OPTIONS_THEN = [
+    ['鎖住不動', 'Stop.HOLD'],
+    ['煞車', 'Stop.BRAKE'],
+    ['慢慢停', 'Stop.COAST'],
+];
+
 const WAIT_OPTIONS = [
     ['等它做完', 'True'],
     ['不等，繼續下一個', 'False'],
@@ -160,6 +167,41 @@ const definitions = [
         tooltip: '把馬達目前的角度當成 0 度。',
     },
     {
+        type: 'maki_motor_set_stop',
+        message0: '設定馬達 %1 動作完成後 %2',
+        args0: [
+            portField(),
+            { type: 'field_dropdown', name: 'MODE', options: STOP_OPTIONS_THEN },
+        ],
+        previousStatement: null,
+        nextStatement: null,
+        colour: COLOR.motor,
+        tooltip:
+            '設定這顆馬達「轉幾度」「轉到位置」「轉幾毫秒」做完之後怎麼停。鎖住不動（預設）會用力停在原位；煞車會馬上停但可以被轉動；慢慢停會讓馬達自己滑行停下。',
+    },
+    {
+        type: 'maki_motor_set_accel',
+        message0: '設定馬達 %1 加速度 %2 %%',
+        args0: [portField(), valueIn('ACCEL')],
+        inputsInline: true,
+        previousStatement: null,
+        nextStatement: null,
+        colour: COLOR.motor,
+        tooltip:
+            '設定馬達起步和停下有多快。100% 是原本的設定；數字越小越平穩（例如手臂抬東西才不會甩掉），最大 200%。',
+    },
+    {
+        type: 'maki_motor_set_power',
+        message0: '設定馬達 %1 馬力 %2 %%',
+        args0: [portField(), valueIn('POWER')],
+        inputsInline: true,
+        previousStatement: null,
+        nextStatement: null,
+        colour: COLOR.motor,
+        tooltip:
+            '設定馬達最大的力氣，1～100%。100% 是全力；調小之後馬達比較溫和，例如夾爪夾東西時不會夾太緊，卡住時也不會硬轉。',
+    },
+    {
         type: 'maki_motor_angle',
         message0: '馬達 %1 的角度',
         args0: [portField()],
@@ -240,11 +282,34 @@ const definitions = [
     },
     {
         type: 'maki_drive_stop',
-        message0: '停車',
+        message0: '停車，方式 %1',
+        args0: [{ type: 'field_dropdown', name: 'MODE', options: STOP_OPTIONS }],
         previousStatement: null,
         nextStatement: null,
         colour: COLOR.drive,
-        tooltip: '讓車子停下來。',
+        tooltip:
+            '讓車子停下來。煞車：馬上停但輪子可以被推動；鎖住不動：停在原地、推也推不動；慢慢停：讓輪子自己滑行停下。',
+    },
+    {
+        type: 'maki_drive_set_stop',
+        message0: '設定車子動作完成後 %1',
+        args0: [{ type: 'field_dropdown', name: 'MODE', options: STOP_OPTIONS_THEN }],
+        previousStatement: null,
+        nextStatement: null,
+        colour: COLOR.drive,
+        tooltip:
+            '設定「直走」「原地轉」「弧線」做完之後怎麼停。鎖住不動（預設）最準；煞車和慢慢停比較省電、動作銜接比較順，但位置可能會多滑一點。',
+    },
+    {
+        type: 'maki_drive_accel',
+        message0: '設定車子加速度 直走 %1 %% 轉彎 %2 %%',
+        args0: [valueIn('STRAIGHT'), valueIn('TURN')],
+        inputsInline: true,
+        previousStatement: null,
+        nextStatement: null,
+        colour: COLOR.drive,
+        tooltip:
+            '設定車子起步和停下有多快。100% 是原本的設定；數字越小起步越平穩、比較不會打滑或翻倒，最大 200%。',
     },
     {
         type: 'maki_drive_speed',
@@ -475,7 +540,26 @@ const definitions = [
         previousStatement: null,
         nextStatement: null,
         colour: COLOR.sound,
-        tooltip: '發出嗶聲。音高 440 是 La，數字越大聲音越高。',
+        tooltip: '發出嗶聲，響完才做下一個積木。音高 440 是 La，數字越大聲音越高。',
+    },
+    {
+        type: 'maki_beep_forever',
+        message0: '嗶 音高 %1 赫茲 一直響（不停止）',
+        args0: [valueIn('FREQ')],
+        inputsInline: true,
+        previousStatement: null,
+        nextStatement: null,
+        colour: COLOR.sound,
+        tooltip:
+            '開始發出聲音後馬上做下一個積木，聲音會一直響，直到用「停止聲音」或再放一個嗶聲。',
+    },
+    {
+        type: 'maki_beep_stop',
+        message0: '停止聲音',
+        previousStatement: null,
+        nextStatement: null,
+        colour: COLOR.sound,
+        tooltip: '讓正在響的聲音停下來。',
     },
     {
         type: 'maki_volume',

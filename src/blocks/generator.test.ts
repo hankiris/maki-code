@@ -428,3 +428,106 @@ test('讀取馬達速度也是百分比', () => {
     expect(code).toContain('def motor_speed_pct(motor):');
     expect(code).toContain('print(motor_speed_pct(motor_B))');
 });
+
+test('煞車、加速度、馬力、聲音設定', () => {
+    const chain = (types: object[]): object => {
+        const [first, ...rest] = types as Record<string, unknown>[];
+        return rest.length ? { ...first, next: { block: chain(rest) } } : first;
+    };
+    const code = generateProgram(
+        ws({
+            blocks: {
+                languageVersion: 0,
+                blocks: [
+                    {
+                        type: 'maki_start',
+                        next: {
+                            block: chain([
+                                {
+                                    type: 'maki_motor_set_stop',
+                                    fields: { PORT: 'C', MODE: 'Stop.BRAKE' },
+                                },
+                                {
+                                    type: 'maki_motor_set_accel',
+                                    fields: { PORT: 'C' },
+                                    inputs: { ACCEL: num(30) },
+                                },
+                                {
+                                    type: 'maki_motor_set_power',
+                                    fields: { PORT: 'C' },
+                                    inputs: { POWER: num(60) },
+                                },
+                                {
+                                    type: 'maki_motor_run_angle',
+                                    fields: { PORT: 'C', WAIT: 'True' },
+                                    inputs: { SPEED: num(50), ANGLE: num(90) },
+                                },
+                                {
+                                    type: 'maki_drive_set_stop',
+                                    fields: { MODE: 'Stop.COAST' },
+                                },
+                                {
+                                    type: 'maki_drive_accel',
+                                    inputs: { STRAIGHT: num(50), TURN: num(80) },
+                                },
+                                {
+                                    type: 'maki_drive_straight',
+                                    inputs: { DIST: num(100) },
+                                },
+                                {
+                                    type: 'maki_drive_stop',
+                                    fields: { MODE: 'Stop.HOLD' },
+                                },
+                                {
+                                    type: 'maki_beep_forever',
+                                    inputs: { FREQ: num(440) },
+                                },
+                                { type: 'maki_wait', inputs: { TIME: num(500) } },
+                                { type: 'maki_beep_stop' },
+                            ]),
+                        },
+                    },
+                ],
+            },
+        }),
+    );
+    expect(code).toContain('motor_then_modes[id(motor_C)] = Stop.BRAKE');
+    expect(code).toContain('motor_set_accel(motor_C, 30)');
+    expect(code).toContain('motor_set_power(motor_C, 60)');
+    expect(code).toContain(
+        'motor_C.run_angle(motor_speed(motor_C, 50), 90, then=motor_then(motor_C), wait=True)',
+    );
+    expect(code).toContain('robot_then = Stop.HOLD');
+    expect(code).toContain('\nrobot_then = Stop.COAST');
+    expect(code).toContain(
+        'robot.settings(straight_acceleration=ROBOT_ACCEL * max(1, min(200, 50)) / 100, turn_acceleration=ROBOT_TURN_ACCEL * max(1, min(200, 80)) / 100)',
+    );
+    expect(code).toContain('robot.straight(100, then=robot_then)');
+    expect(code).toContain('robot.straight(0, then=Stop.HOLD)');
+    expect(code).toContain(
+        'hub.speaker.beep(440, -1)\nwait(500)\nhub.speaker.beep(500, 0)',
+    );
+});
+
+test('沒有停止方式設定時，程式保持簡單', () => {
+    const code = generateProgram(
+        ws({
+            blocks: {
+                languageVersion: 0,
+                blocks: [
+                    {
+                        type: 'maki_start',
+                        next: {
+                            block: {
+                                type: 'maki_drive_straight',
+                                inputs: { DIST: num(100) },
+                            },
+                        },
+                    },
+                ],
+            },
+        }),
+    );
+    expect(code).toContain('robot.straight(100)\n');
+    expect(code).not.toContain('robot_then');
+});
