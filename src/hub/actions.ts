@@ -29,6 +29,8 @@ export const downloadAndRun = createAction(
         slot: number,
         /** 指定要執行的程式（例如數值監看程式），不給就執行目前開啟的檔案。 */
         program?: string,
+        /** false：只下載到主機，不執行。 */
+        run = true,
     ) => ({
         type: 'hub.action.downloadAndRun',
         fileFormat,
@@ -36,6 +38,7 @@ export const downloadAndRun = createAction(
         useLegacyStartUserProgram,
         slot,
         program,
+        run,
     }),
 );
 
@@ -92,4 +95,9 @@ export const hubDidStartRepl = createAction(() => ({
 /** Indicates the the start repl command failed to be sent to the hub. */
 export const hubDidFailToStartRepl = createAction(() => ({
     type: 'hub.action.didFailToStartRepl',
+}));
+
+/** 只下載、沒有執行程式，下載完成後主機是待命狀態。 */
+export const hubDidDownloadWithoutRun = createAction(() => ({
+    type: 'hub.action.didDownloadWithoutRun',
 }));

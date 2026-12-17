@@ -84,13 +84,11 @@ body {
     }
 
     // 停止：紅色；互動模式：灰色
-    .pb-toolbar-group:has(#pb-toolbar-run-button)
-        > .pb-toolbar-action-button:nth-child(2) {
+    #pb-toolbar-stop-button {
         background: $maki-red !important;
     }
 
-    .pb-toolbar-group:has(#pb-toolbar-run-button)
-        > .pb-toolbar-action-button:nth-child(3) {
+    #pb-toolbar-repl-button {
         background: #8a8fa3 !important;
         width: 40px;
         height: 40px;
@@ -101,6 +99,11 @@ body {
             width: 20px !important;
             height: 20px !important;
         }
+    }
+
+    // 只下載：青綠色，和執行鍵區分
+    #pb-toolbar-download-button {
+        background: #00a3a3 !important;
     }
 
     #pb-toolbar-sponsor-button {

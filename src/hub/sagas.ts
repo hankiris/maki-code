@@ -46,6 +46,7 @@ import {
     didProgressDownload,
     didStartDownload,
     downloadAndRun,
+    hubDidDownloadWithoutRun,
     hubDidFailToStartRepl,
     hubDidFailToStopUserProgram,
     hubDidStartRepl,
@@ -310,6 +311,12 @@ function* handleDownloadAndRun(action: ReturnType<typeof downloadAndRun>): Gener
         }
 
         yield* put(didFinishDownload());
+
+        if (!action.run) {
+            // 只下載：程式已經存在主機上，按主機中間的按鈕就會開始執行
+            yield* put(hubDidDownloadWithoutRun());
+            return;
+        }
 
         const startUserProgramId = nextMessageId();
         if (action.useLegacyStartUserProgram) {

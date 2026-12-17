@@ -40,6 +40,7 @@ import {
     didFinishDownload,
     didProgressDownload,
     didStartDownload,
+    hubDidDownloadWithoutRun,
     hubDidFailToStartRepl,
     hubDidFailToStopUserProgram,
     hubDidStartRepl,
@@ -114,6 +115,10 @@ const runtime: Reducer<HubRuntimeState> = (
     }
 
     if (didFailToFinishDownload.matches(action)) {
+        return HubRuntimeState.Idle;
+    }
+
+    if (hubDidDownloadWithoutRun.matches(action)) {
         return HubRuntimeState.Idle;
     }
 

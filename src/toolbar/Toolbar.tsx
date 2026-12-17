@@ -3,9 +3,9 @@
 
 import { ButtonGroup } from '@blueprintjs/core';
 import React from 'react';
-import { useId } from 'react-aria';
 import { Toolbar as UtilsToolbar } from '../components/toolbar/Toolbar';
 import BluetoothButton from './buttons/bluetooth/BluetoothButton';
+import DownloadButton from './buttons/download/DownloadButton';
 import ReplButton from './buttons/repl/ReplButton';
 import RunButton from './buttons/run/RunButton';
 import SponsorButton from './buttons/sponsor/SponsorButton';
@@ -23,8 +23,8 @@ const sponsorButtonId = 'pb-toolbar-sponsor-button';
 
 const Toolbar: React.FunctionComponent = () => {
     const i18n = useI18n();
-    const stopButtonId = useId();
-    const replButtonId = useId();
+    const stopButtonId = 'pb-toolbar-stop-button';
+    const replButtonId = 'pb-toolbar-repl-button';
 
     return (
         <UtilsToolbar
@@ -38,6 +38,7 @@ const Toolbar: React.FunctionComponent = () => {
             </ButtonGroup>
             <ButtonGroup className="pb-toolbar-group pb-align-left">
                 <RunButton id={runButtonId} />
+                <DownloadButton id="pb-toolbar-download-button" />
                 <StopButton id={stopButtonId} />
                 <ReplButton id={replButtonId} />
             </ButtonGroup>
