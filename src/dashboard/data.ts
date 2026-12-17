@@ -113,6 +113,8 @@ type Listener = () => void;
 /** 很小的全域資料庫：輸出視窗收到資料行就放進來，面板訂閱它。 */
 class DashboardStore {
     latest: Snapshot = { ports: {} };
+    /** 監看或遙控程式剛要開始下載（不是使用者自己的程式）。 */
+    helperStarting = false;
     lastUpdate = 0;
     history = new Map<string, number[]>();
     private listeners = new Set<Listener>();

@@ -186,7 +186,6 @@ const Dashboard: React.FunctionComponent = () => {
         'dashboard.needsReupload',
         false,
     );
-    const startingMonitorRef = useRef(false);
 
     // 收到資料就重畫；另外每 0.5 秒檢查一次資料是不是過期了
     useEffect(() => dashboardStore.subscribe(forceUpdate), []);
@@ -211,8 +210,8 @@ const Dashboard: React.FunctionComponent = () => {
         if (runtime !== HubRuntimeState.Loading) {
             return;
         }
-        if (startingMonitorRef.current) {
-            startingMonitorRef.current = false;
+        if (dashboardStore.helperStarting) {
+            dashboardStore.helperStarting = false;
         } else {
             // 使用者按了執行鍵，主機上已經是自己的程式了
             setNeedsReupload(false);
@@ -221,7 +220,7 @@ const Dashboard: React.FunctionComponent = () => {
 
     const start = () => {
         monitoringRef.current = true;
-        startingMonitorRef.current = true;
+        dashboardStore.helperStarting = true;
         setNeedsReupload(true);
         dispatch(
             downloadAndRun(

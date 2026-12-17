@@ -31,6 +31,7 @@ import { UUID } from '../fileStorage';
 import { useFileStoragePath } from '../fileStorage/hooks';
 import { compile } from '../mpy/actions';
 import { useSelector } from '../reducers';
+import RemotePanel from '../remote/RemotePanel';
 import { isMacOS } from '../utils/os';
 import Welcome from './Welcome';
 import { editorActivateFile, editorCloseFile } from './actions';
@@ -483,13 +484,12 @@ const Editor: React.FunctionComponent = () => {
 
     const [isBlocks, setIsBlocks] = useState(false);
     // 右側欄：Python（只有積木檔才有）、即時數值，或收起來
-    const [sidePanel, setSidePanel] = useLocalStorage<'python' | 'dashboard' | 'none'>(
-        'editor.sidePanel',
-        'python',
-    );
+    const [sidePanel, setSidePanel] = useLocalStorage<
+        'python' | 'dashboard' | 'remote' | 'none'
+    >('editor.sidePanel', 'python');
     const side = !isBlocks && sidePanel === 'python' ? 'none' : sidePanel;
     const handleSide = useCallback(
-        (panel: 'python' | 'dashboard') => {
+        (panel: 'python' | 'dashboard' | 'remote') => {
             setSidePanel((v) => (v === panel ? 'none' : panel));
             setTimeout(() => editor?.layout(), 0);
         },
@@ -533,6 +533,9 @@ const Editor: React.FunctionComponent = () => {
                     <div className="pb-editor-side-dashboard">
                         <Dashboard />
                     </div>
+                    <div className="pb-editor-side-remote">
+                        <RemotePanel active={side === 'remote'} />
+                    </div>
                     <div
                         className="pb-editor-side-switch"
                         role="tablist"
@@ -559,6 +562,16 @@ const Editor: React.FunctionComponent = () => {
                             title="顯示或收起各個埠的即時數值"
                         >
                             即時數值
+                        </button>
+                        <button
+                            type="button"
+                            role="tab"
+                            aria-selected={side === 'remote'}
+                            className={side === 'remote' ? 'pb-active' : undefined}
+                            onClick={() => handleSide('remote')}
+                            title="用滑鼠或鍵盤遙控車子和馬達"
+                        >
+                            遙控器
                         </button>
                     </div>
                 </ContextMenu>
